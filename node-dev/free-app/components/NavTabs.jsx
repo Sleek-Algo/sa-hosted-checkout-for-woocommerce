@@ -5,6 +5,7 @@ import {
 	CreditCardOutlined,
 	DollarOutlined,
 	ClusterOutlined,
+	CheckCircleOutlined,
 } from '@ant-design/icons';
 import { Tabs, Alert, Tooltip, Badge } from 'antd';
 import StripeSetting from './TabContent/StripeSetting';
@@ -12,6 +13,7 @@ import CheckoutSetting from './TabContent/CheckoutSetting';
 import LocalPaymentMethods from './TabContent/LocalPaymentMethods';
 import StripeSessions from './TabContent/StripeSessions';
 import Features from './TabContent/Features';
+import SetupHealth from '../../shared/SetupHealth';
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 
@@ -19,58 +21,60 @@ const NavTabs = () => {
 	/**
 	 * States
 	 */
-	const [ disabledTab, setDisabledTab ] = useState( false );
 	const [ warning, setWarning ] = useState( false );
 	const [ missingKeyWarning, setMissingKeyWarning ] = useState( false );
 	const [ connectionWarning, setConnectionWarning ] = useState( false );
-	const [ activeTab, setActiveTab ] = useState( '1' );
+	const [ activeTab, setActiveTab ] = useState( () => {
+		try {
+			const savedTab = localStorage.getItem( 'activeTab' );
+			return [ 'setup', '1', '2', '3', '4', '5' ].includes( savedTab ) ? savedTab : 'setup';
+		} catch ( error ) { return 'setup'; }
+	} );
 	const [ stripeSettingSave, setStripeSettingSave ] = useState( '' );
-	const effectRan = useRef( false ); // Track if useEffect has run
-	const getTabStatus = () => {
+	const tabContainer = useRef( null );
+	useEffect( () => {
+		// The setup screen uses only its local health endpoint until a check is requested.
+		if ( activeTab === 'setup' ) { return; }
+		let active = true;
 		apiFetch( {
 			path: '/sahcfwc/v1/stripe-check-data-exist/',
-			method: 'Get',
+			method: 'GET',
 		} )
 			.then( ( response ) => {
+				if ( ! active ) { return; }
 				const hasStripeKey = response?.stripe_key === true;
 				const countryMismatch =
 					hasStripeKey &&
 					response?.is_stripe_wc_country_match === false;
 
 				setStripeSettingSave( hasStripeKey );
-				setDisabledTab( countryMismatch );
 				setWarning( countryMismatch );
 				setMissingKeyWarning( response?.checkout_enabled === true && ! hasStripeKey );
 				setConnectionWarning( response?.checkout_enabled === true && response?.stripe_connection_error === true );
 			} )
-			.catch( ( error ) => {
-				console.error( 'Error fetching tab status:', error );
+			.catch( () => {
+				// Hide raw provider errors and keep corrective settings accessible.
+				if ( active ) { setConnectionWarning( true ); }
 			} );
-	};
-
-	useEffect( () => {
-		if ( effectRan.current ) {
-			return; // Prevent the effect from running again
-		}
-
-		getTabStatus();
-		// Get active tab from local storage
-		const savedTab = localStorage.getItem( 'activeTab' );
-		if ( savedTab ) {
-			setActiveTab( savedTab );
-		}
-		effectRan.current = true;
-	}, [] );
+		return () => { active = false; };
+	}, [ activeTab ] );
 
 	useEffect( () => {
 		// Save active tab to local storage
 
-		localStorage.setItem( 'activeTab', activeTab );
+		try { localStorage.setItem( 'activeTab', activeTab ); } catch ( error ) { /* Storage may be disabled. */ }
 	}, [ activeTab ] );
+
+	const navigateToTab = ( key ) => {
+		setActiveTab( key );
+		window.requestAnimationFrame( () => {
+			tabContainer.current?.querySelector( '[role="tab"][aria-selected="true"]' )?.focus();
+		} );
+	};
 
 	return (
 		<>
-			{ missingKeyWarning && (
+			{ activeTab !== 'setup' && missingKeyWarning && (
 				<Alert
 					description={ __(
 						'Stripe API key is required. Enter a key in Stripe Settings to enable checkout.',
@@ -80,32 +84,38 @@ const NavTabs = () => {
 					showIcon={ true }
 				/>
 			) }
-			{ connectionWarning && (
+			{ activeTab !== 'setup' && connectionWarning && (
 				<Alert
 					description={ __(
-						'Unable to verify the Stripe connection. Check the API key for the selected mode and try again.',
+						'Review the saved configuration in Setup & health. Use Check Stripe connection there for current Stripe access details.',
 						'sa-hosted-checkout-for-woocommerce'
 					) }
 					type="warning"
 					showIcon={ true }
 				/>
 			) }
-			{ stripeSettingSave && warning && (
+			{ activeTab !== 'setup' && stripeSettingSave && warning && (
 				<Alert
 					description={ __(
-						'The WooCommerce store country must match the country associated with your Stripe account.',
+						'The last saved-settings check found different WooCommerce and Stripe account countries. Review Setup & health. This difference does not disable checkout; Stripe still determines payment eligibility.',
 						'sa-hosted-checkout-for-woocommerce'
 					) }
-					type="error"
+					type="warning"
 					showIcon={ true }
 				/>
 			) }
-			<Tabs
+			<div ref={ tabContainer }><Tabs
 				activeKey={ activeTab }
 				onChange={ ( key ) => {
 					setActiveTab( key );
 				} }
 				items={ [
+					{
+						key: 'setup',
+						label: __( 'Setup & health', 'sa-hosted-checkout-for-woocommerce' ),
+						icon: <CheckCircleOutlined />,
+						children: <SetupHealth active={ activeTab === 'setup' } onNavigate={ navigateToTab } />,
+					},
 					{
 						key: '1',
 						label: __(
@@ -161,7 +171,7 @@ const NavTabs = () => {
 						className: 'glitter',
 					},
 				] }
-			/>
+			/></div>
 		</>
 	);
 };

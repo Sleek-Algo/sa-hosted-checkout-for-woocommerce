@@ -21,6 +21,8 @@ namespace SAHCFWC\Traits;
 
 require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-payment-methods.php';
 require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-checkout-experience.php';
+require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-managed-payments-guard.php';
+require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-managed-payments-checkout.php';
 
 trait SAHCFWC_Order_Totals {
 	/** Convert a finalized amount to the integer minor units used by Stripe. */
@@ -270,6 +272,8 @@ trait SAHCFWC_Order_Totals {
 		if ( ! $order || ! $order->needs_payment() ) {
 			throw new \RuntimeException( __( 'This order does not require payment.', 'sa-hosted-checkout-for-woocommerce' ) );
 		}
+		$managed_session = \SAHCFWC\Classes\SAHCFWC_Managed_Payments_Checkout::maybe_create( $order, $this->sahcfwc_stripe_secret );
+		if ( false !== $managed_session ) { return $managed_session; }
 		$currency = strtolower( $order->get_currency() );
 		$expected = $this->sahcfwc_order_minor_amount( $order->get_total(), $currency );
 		if ( in_array( $currency, array( 'isk', 'ugx' ), true ) && abs( (float) $order->get_total() - round( (float) $order->get_total() ) ) > 0.000001 ) {
@@ -306,6 +310,11 @@ trait SAHCFWC_Order_Totals {
 			$order->update_meta_data( 'sahcfwc_checkout_generation', (int) $order->get_meta( 'sahcfwc_checkout_generation' ) + 1 );
 			$order->save();
 			$saved_contract = array();
+			// The old ordinary attempt is positively expired. Re-evaluate the new
+			// payment model before constructing its replacement; current Managed
+			// Payments opt-in must not silently produce another ordinary Session.
+			$managed_session = \SAHCFWC\Classes\SAHCFWC_Managed_Payments_Checkout::maybe_create( $order, $this->sahcfwc_stripe_secret );
+			if ( false !== $managed_session ) { return $managed_session; }
 		}
 		$replay_contract = $saved_contract && ! $saved_session_id && $order->get_meta( 'sahcfwc_checkout_payload_hash' ) ? $saved_contract : array();
 		$quantity_contract = array();
@@ -328,6 +337,7 @@ trait SAHCFWC_Order_Totals {
 			$binding = $params['metadata'];
 			$quantity_contract = $replay_contract;
 		} else {
+		\SAHCFWC\Classes\SAHCFWC_Managed_Payments_Guard::assert_order_can_start( $order );
 		$adjust_quantities = 'yes' === get_option( 'sahcfwc_stripe_adjustment_quantity', 'no' );
 		if ( $adjust_quantities ) {
 			foreach ( $order->get_items( 'line_item' ) as $item ) {
@@ -537,8 +547,10 @@ trait SAHCFWC_Order_Totals {
 				// This specific rejection proves there is no payable request to replay.
 				// Rebuild the quantity contract and renew its inventory hold safely.
 				$order->delete_meta_data( 'sahcfwc_quantity_contract' );
-				$order->delete_meta_data( 'sahcfwc_checkout_payload_hash' );
 			}
+			// An ordinary rejected request is no longer uncertain either. Recheck
+			// the current payment policy before constructing its replacement.
+			$order->delete_meta_data( 'sahcfwc_checkout_payload_hash' );
 			$order->update_meta_data( 'sahcfwc_checkout_expires_at', 0 );
 			$order->save();
 			return $this->sahcfwc_create_locked_order_checkout_session( $order, $original_params, false );

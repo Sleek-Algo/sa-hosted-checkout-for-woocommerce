@@ -46,6 +46,8 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-checkout-experience.php';
 			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-quantity-inventory.php';
 			\SAHCFWC\Classes\SAHCFWC_Quantity_Inventory::register_hooks();
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-refunds.php';
+			\SAHCFWC\Classes\SAHCFWC_Refunds::register_hooks();
 			$this->sahcfwc_stripe_checkout_status = get_option( 'sahcfwc_stripe_checkout_status' );
 			add_action( 'sahcfwc_plugin_loaded', array( $this, 'sahcfwc_init_webhooks' ), 9999 );
 			add_action( 'init', array( $this, 'sahcfwc_init_localization' ), 10 );
@@ -84,6 +86,10 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 		 * @return void.
 		 */
 		public function sahcfwc_init_classes() {
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-managed-payments-checkout.php';
+			\SAHCFWC\Classes\SAHCFWC_Managed_Payments_Checkout::register_hooks();
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-managed-payments-accounting.php';
+			\SAHCFWC\Classes\SAHCFWC_Managed_Payments_Accounting::register_hooks();
 			\SAHCFWC\Classes\SAHCFWC_Checkout_Experience::get_instance();
 			\SAHCFWC\Classes\SAHCFWC_Checkout_Button_Url_Ajax::get_instance();
 			\SAHCFWC\Classes\SAHCFWC_Pre_Checkout::get_instance();
@@ -100,6 +106,10 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 		 * @return void.
 		 */
 		public function sahcfwc_init_rest_api_end_points() {
+			require_once dirname( __DIR__ ) . '/rest-api/class-sahcfwc-setup-health.php';
+			\SAHCFWC\RestApi\SAHCFWC_Setup_Health::get_instance();
+			require_once dirname( __DIR__ ) . '/rest-api/class-sahcfwc-refunds.php';
+			\SAHCFWC\RestApi\SAHCFWC_Refunds::get_instance();
 			\SAHCFWC\RestApi\SAHCFWC_Stripe_Country_And_Key_Status::get_instance();
 			// This condition block will be auto removed from the Free version.
 			\SAHCFWC\RestApi\SAHCFWC_Stripe_Local_Payment_Methods::get_instance();
@@ -114,6 +124,10 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 		 * @return void.
 		 */
 		public function sahcfwc_init_admin_pages() {
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-managed-payments-product-admin.php';
+			\SAHCFWC\Classes\SAHCFWC_Managed_Payments_Product_Admin::register_hooks();
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-refund-admin.php';
+			\SAHCFWC\Classes\SAHCFWC_Refund_Admin::register_hooks();
 			if ( current_user_can( 'manage_options' ) ) {
 				\SAHCFWC\Pages\SAHCFWC_Dashboard::get_instance();
 			}
@@ -130,15 +144,9 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 		 */
 		public function sahcfwc_add_gateways( $methods ) {
 			if ( class_exists( 'WC_Payment_Gateway' ) ) {
-				$is_match_country = $this->sahcfwc_is_match_country_stripe_wc();
-				$stripe_secret    = $this->sahcfwc_get_stripe_secret_key();
-				if ( false !== $stripe_secret ) {
-					if ( $is_match_country ) {
-						if ( 'yes' === $this->sahcfwc_stripe_checkout_status ) {
-							$methods[] = \SAHCFWC\Classes\SAHCFWC_Payment_Gateway::get_instance();
-						}
-					}
-				}
+				// Registration must stay local so Stripe outages cannot delay page rendering.
+				// The gateway's availability/payment guards enforce saved settings and keys.
+				$methods[] = \SAHCFWC\Classes\SAHCFWC_Payment_Gateway::get_instance();
 			}
 			return $methods;
 		}

@@ -2,22 +2,23 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SA Hosted Checkout for WooCommerce 1.1.1\n"
+"Project-Id-Version: SA Integration for Stripe Checkout and WooCommerce 1.3.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T22:34:04+00:00\n"
+"POT-Creation-Date: 2026-11-29T19:08:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sa-hosted-checkout-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: sa-hosted-checkout-for-woocommerce.php
+#: includes/pages/class-sahcfwc-dashboard.php:57
 #: node-dev/free-app/components/Header.jsx:15
-msgid "SA Hosted Checkout for WooCommerce"
+msgid "SA Integration for Stripe Checkout and WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -40,199 +41,511 @@ msgstr ""
 msgid "https://www.sleekalgo.com/"
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:289
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:287
+#: includes/classes/class-sahcfwc-checkout-experience.php:350
+msgid "Use a valid checkout link to continue."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:292
 msgid "A security error has occurred. Please refresh the page and try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:306
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:309
 msgid "Stripe Checkout is disabled."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:325
-#: includes/traits/sahcfwc-order-totals.php:43
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:328
+#: includes/traits/sahcfwc-order-totals.php:45
 msgid "Payment for this cart has already been received. Review your order before starting another checkout."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:409
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:412
-#: includes/classes/class-sahcfwc-payment-gateway.php:492
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:416
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:419
+#: includes/classes/class-sahcfwc-payment-gateway.php:495
 msgid "Unable to start Stripe Checkout. Please try again or contact the store."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:477
-#: includes/classes/class-sahcfwc-payment-gateway.php:560
-#: includes/traits/sahcfwc-order-totals.php:223
+#: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:484
+#: includes/classes/class-sahcfwc-payment-gateway.php:563
+#: includes/traits/sahcfwc-order-totals.php:225
 msgid "Tax"
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:97
+#: includes/classes/class-sahcfwc-checkout-experience.php:98
 msgid "Use a public HTTPS image URL ending in .png, .jpg, .jpeg, .jfif, .pjpeg, .pjp, or .svg for the Hosted Checkout logo."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:127
+#: includes/classes/class-sahcfwc-checkout-experience.php:128
 msgid "Choose a published page containing [sahcfwc_checkout], or use the automatic payment page."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:162
+#: includes/classes/class-sahcfwc-checkout-experience.php:163
 msgid "Secure payment"
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:174
+#: includes/classes/class-sahcfwc-checkout-experience.php:175
 msgid "The payment page is unavailable. Ask the store to save its checkout settings and try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:191
+#: includes/classes/class-sahcfwc-checkout-experience.php:192
 msgid "Embedded Checkout requires a valid Stripe publishable key for the selected payment mode."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:231
-#: includes/traits/sahcfwc-order-totals.php:260
+#: includes/classes/class-sahcfwc-checkout-experience.php:232
+#: includes/traits/sahcfwc-order-totals.php:262
 msgid "The order could not be found."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:236
-#: includes/classes/class-sahcfwc-payment-completion.php:88
-#: includes/classes/class-sahcfwc-payment-completion.php:95
+#: includes/classes/class-sahcfwc-checkout-experience.php:237
+#: includes/classes/class-sahcfwc-payment-completion.php:102
+#: includes/classes/class-sahcfwc-payment-completion.php:109
 #: includes/classes/class-sahcfwc-post-checkout.php:65
 #: includes/classes/class-sahcfwc-post-checkout.php:115
 #: includes/classes/class-sahcfwc-post-checkout.php:164
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:80
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:111
 msgid "This checkout does not match the order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:239
+#: includes/classes/class-sahcfwc-checkout-experience.php:240
 msgid "Checkout is unavailable. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:244
+#: includes/classes/class-sahcfwc-checkout-experience.php:245
 msgid "Embedded Checkout requires a valid Stripe publishable key. Please contact the store."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:250
+#: includes/classes/class-sahcfwc-checkout-experience.php:251
 msgid "The payment session could not be loaded. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:262
-#: includes/classes/class-sahcfwc-payment-completion.php:60
+#: includes/classes/class-sahcfwc-checkout-experience.php:263
+#: includes/classes/class-sahcfwc-payment-completion.php:71
 #: includes/classes/class-sahcfwc-post-checkout.php:35
 #: includes/classes/class-sahcfwc-post-checkout.php:43
 #: includes/classes/class-sahcfwc-post-checkout.php:112
 msgid "The checkout link is invalid or has expired."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:295
+#: includes/classes/class-sahcfwc-checkout-experience.php:323
+#: node-dev/frontend/checkout/index.js:160
+#: node-dev/frontend/checkout/index.js:592
+#: node-dev/frontend/checkout/index.js:643
+msgid "Loading secure checkout…"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-checkout-experience.php:325
+#: node-dev/frontend/checkout/index.js:581
+#: node-dev/frontend/checkout/index.js:607
+#: node-dev/frontend/checkout/index.js:656
+#: node-dev/shared/SetupHealth.jsx:153
+#: node-dev/shared/StripeSettings.jsx:185
+msgid "Try again"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-checkout-experience.php:327
+msgid "Return to cart"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-checkout-experience.php:328
+msgid "Enable JavaScript to continue to secure checkout."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-checkout-experience.php:336
 msgid "Start checkout from your cart or order to open secure payment."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:303
+#: includes/classes/class-sahcfwc-checkout-experience.php:344
 msgid "Loading secure payment..."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:309
-msgid "Use a valid checkout link to continue."
-msgstr ""
-
-#: includes/classes/class-sahcfwc-checkout-experience.php:314
+#: includes/classes/class-sahcfwc-checkout-experience.php:355
 msgid "Your checkout link has expired. Refresh the page and try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:321
-#: includes/classes/class-sahcfwc-payment-completion.php:85
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:77
+#: includes/classes/class-sahcfwc-checkout-experience.php:362
+#: includes/classes/class-sahcfwc-payment-completion.php:99
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:108
 msgid "Checkout is still being prepared. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:329
+#: includes/classes/class-sahcfwc-checkout-experience.php:370
 msgid "This payment session has ended. Return to your cart or order to start checkout again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:334
+#: includes/classes/class-sahcfwc-checkout-experience.php:375
 msgid "Unable to load secure payment. Refresh the page or return to your cart and try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-checkout-experience.php:352
+#: includes/classes/class-sahcfwc-checkout-experience.php:393
 msgid "Unable to start checkout. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:72
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:46
+msgid "Original customer tax (before refunds):"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:46
+msgid "Customer tax:"
+msgstr ""
+
+#. translators: %s: formatted customer tax amount.
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:53
+#, php-format
+msgid "(original customer tax before refunds: %s)"
+msgstr ""
+
+#. translators: %s: formatted customer tax amount.
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:53
+#, php-format
+msgid "(includes %s customer tax)"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:88
+msgid "Managed Payments accounting"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:120
+msgid "Verified customer amounts in the order currency"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:121
+msgid "Products after discounts, excluding customer tax"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:122
+msgid "Customer tax"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:123
+msgid "Customer order total"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:129
+msgid "Customer presentment amount (before refunds)"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:133
+msgid "Final customer amounts have not been verified, or the saved order has changed. Review the payment before using this order for accounting."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:135
+msgid "Tax responsibility and settlement: not reconciled"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:136
+msgid "Customer tax is not proof that Stripe withheld or remitted it. Managed Payments has tax-coverage exceptions. WooCommerce sales and tax reports record customer amounts, not Stripe settlement proceeds or your tax liability."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:137
+msgid "Use Stripe reports and transaction documents to reconcile withheld_tax, fee_net_of_withheld_tax and net proceeds. Do not add the customer tax to a fee or assume that all tax is payable by your business."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:138
+msgid "Any pre-discount subtotal displayed by WooCommerce is an order comparison amount, not a Stripe tax invoice. Stripe/Link provides the authoritative transaction documents."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:139
+msgid "Refunds are amount-only. They do not change product or tax allocations, restock products, or revoke downloads. Stripe may issue refunds through Link independently. Refresh Stripe refund status before reconciling; refund tax allocation and withholding require separate review, even after a full refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:140
+msgid "Stripe/Link sends payment receipts, tax invoices and refund documents. WooCommerce emails are order and fulfilment records. Review third-party invoicing and accounting integrations separately to avoid duplicate tax invoices or incorrect remittance reporting."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:141
+msgid "Review Stripe tax coverage"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:141
+msgid "Stripe reconciliation reports"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:145
+msgid "For this Managed Payments order, Stripe/Link provides payment receipts and any tax invoices or refund documents separately. This store confirmation is an order and fulfilment record, not a tax invoice. Contact the store for product support."
+msgstr ""
+
+#. translators: 1: original amount with currency code, 2: WooCommerce order currency code.
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:159
+#, php-format
+msgid "The original payment was presented as %1$s. This order is recorded in %2$s."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-accounting.php:172
+msgid "Customer tax and amount-only refunds require separate tax/withholding reconciliation in Stripe; these amounts do not establish your tax liability or net settlement proceeds."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-catalog.php:119
+msgid "The cart could not be verified for Managed Payments. Please refresh your cart or contact the store."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-checkout.php:28
+msgid "This Managed Payments checkout could not be verified. Please contact the store before paying again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-checkout.php:96
+msgid "This order changed after Managed Payments checkout was prepared. Verify the existing payment before retrying."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-checkout.php:119
+msgid "The saved order totals, taxes or discounts do not reconcile for Managed Payments. Please contact the store before paying."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-checkout.php:191
+msgid "Managed Payments requires a configured Stripe webhook. Please contact the store."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-completion.php:28
+msgid "The Managed Payments order could not be verified. Please contact the store before retrying payment."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-completion.php:280
+msgid "This payment requires an inventory review before fulfillment. Please contact the store."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-completion.php:318
+msgid "Tax calculated by Stripe"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-coupons.php:28
+msgid "This coupon requires a known customer. Please sign in before using it with Managed Payments."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-coupons.php:89
+msgid "The coupon reservation for this payment needs review. Please contact the store before retrying."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-coupons.php:125
+msgid "This coupon cannot be safely reserved for Managed Payments. Please review the coupon and try again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-guard.php:49
+msgid "The store could not verify this cart for Managed Payments. Please contact the store before paying."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-guard.php:54
+msgid "Managed Payments is temporarily unavailable. Please contact the store before paying."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-guard.php:58
+msgid "This cart contains items or charges that are not configured for Managed Payments. Adjust your cart or contact the store."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-guard.php:60
+msgid "The store must finish its Managed Payments configuration before this checkout can continue. Please contact the store."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:46
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:66
+msgid "Managed Payments"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:127
+msgid "Parent classification template configured"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:127
+msgid "Parent classification template not configured"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:128
+msgid "Configured for Managed Payments"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:128
+msgid "Not configured for Managed Payments"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:132
+msgid "Managed Payments eligibility"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:133
+msgid "Saved configuration:"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:134
+msgid "This is a classification template only. Each purchased variation must be virtual and inherit this complete saved classification or have its own complete override."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:135
+msgid "Based on the entire saved parent classification and this variation's saved virtual status."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:136
+msgid "Based on saved product fields. Unsaved changes are not reflected in this status."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:138
+msgid "Eligibility configuration"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:138
+msgid "Saving these fields is not Stripe approval. Managed Payments must also be enabled in the plugin and activated for your Stripe account. Test eligible one-time digital purchases in a sandbox first."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:142
+msgid "The saved mode is not recognized. Choose a valid setting; the product is not eligible from that saved mode."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:146
+msgid "Replace invalid saved fields with my current selections."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:147
+msgid "Invalid saved values are retained until you explicitly confirm a correction. Unused category and attestation values remain stored when disabling or inheriting."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:150
+msgid "Managed Payments mode"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:152
+msgid "Choose a valid mode"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:153
+msgid "Inherit product settings"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:153
+msgid "Use this variation's own settings"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:153
+msgid "Do not use Managed Payments"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:157
+msgid "Inherit uses the parent's entire saved classification only when the parent explicitly opts in. This variation must still be virtual. No individual fields are borrowed from the parent when overriding."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:160
+msgid "Use Managed Payments"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:162
+msgid "The purchased product or variation must be virtual. Virtual status alone does not establish eligibility."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:165
+msgid "Digital product tax category"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:167
+msgid "Select the category that accurately describes this product"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:169
+msgid "Saved category is unsupported — choose an eligible category"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:174
+msgid "An eligible category and the attestation below are both required. Choose the actual product category, not merely a code that Stripe accepts. Physical goods, consulting, custom development and other human-delivered services are not supported."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:176
+msgid "I confirm this is an eligible automated digital product, I hold the rights to distribute it, and the selected category accurately describes it."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:178
+msgid "One-time eligible digital purchases only. The global Managed Payments setting must also be enabled. These settings do not confirm Stripe account access or product eligibility. Disabling or inheriting retains the saved category and attestation for later use."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:228
+msgid "Managed Payments fields were incomplete or invalid, or the product was not virtual. Its previous Managed Payments settings were retained. Check the category, attestation and mode before saving again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-product-admin.php:234
+msgid "Invalid saved Managed Payments fields were retained. Correct the fields and confirm that you want to replace invalid saved values before saving again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-managed-payments-settings.php:66
+msgid "Managed Payments settings must use an explicit supported choice. Null values and automatic resets are not supported. No settings were saved."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-payment-completion.php:83
 msgid "Stripe is not configured for this order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:80
+#: includes/classes/class-sahcfwc-payment-completion.php:92
+msgid "The payment model does not match this order."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-payment-completion.php:94
 msgid "This checkout does not match a payable order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:102
-#: includes/classes/class-sahcfwc-payment-completion.php:111
+#: includes/classes/class-sahcfwc-payment-completion.php:116
+#: includes/classes/class-sahcfwc-payment-completion.php:125
 msgid "The payment could not be verified for this order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:107
+#: includes/classes/class-sahcfwc-payment-completion.php:121
 #: includes/classes/class-sahcfwc-post-checkout.php:72
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:85
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:116
 msgid "Unable to verify the payment. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:117
 #: includes/classes/class-sahcfwc-payment-completion.php:131
+#: includes/classes/class-sahcfwc-payment-completion.php:145
 msgid "The payment amount or currency does not match the order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:122
+#: includes/classes/class-sahcfwc-payment-completion.php:136
 msgid "The payment mode does not match the order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:143
+#: includes/classes/class-sahcfwc-payment-completion.php:157
 msgid "The payment is being processed. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:160
+#: includes/classes/class-sahcfwc-payment-completion.php:174
 msgid "Unable to verify the latest order state. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:180
+#: includes/classes/class-sahcfwc-payment-completion.php:194
 msgid "This checkout has expired. Return to your cart to try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:189
+#: includes/classes/class-sahcfwc-payment-completion.php:203
 msgid "Payment has not been confirmed yet."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:194
-#: includes/classes/class-sahcfwc-payment-completion.php:240
+#: includes/classes/class-sahcfwc-payment-completion.php:208
+#: includes/classes/class-sahcfwc-payment-completion.php:254
 msgid "The payment could not be verified."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:200
+#: includes/classes/class-sahcfwc-payment-completion.php:214
 msgid "The payment does not match the completed order."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:205
+#: includes/classes/class-sahcfwc-payment-completion.php:219
 msgid "This order can no longer be completed."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:214
+#: includes/classes/class-sahcfwc-payment-completion.php:228
 msgid "Unable to update the order payment status. Please try again."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:232
+#: includes/classes/class-sahcfwc-payment-completion.php:246
 msgid "This checkout is not awaiting payment confirmation."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:236
+#: includes/classes/class-sahcfwc-payment-completion.php:250
 msgid "This order is no longer awaiting payment."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:248
+#: includes/classes/class-sahcfwc-payment-completion.php:262
 msgid "Stripe payment submitted; awaiting confirmation. Do not fulfill this order yet."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:258
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:112
+#: includes/classes/class-sahcfwc-payment-completion.php:272
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:146
 msgid "Payment confirmation is still being processed. Please retry."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-completion.php:265
+#: includes/classes/class-sahcfwc-payment-completion.php:286
 msgid "Stripe reported that the payment failed."
 msgstr ""
 
@@ -250,8 +563,11 @@ msgid "Enable/Disable"
 msgstr ""
 
 #: includes/classes/class-sahcfwc-payment-gateway.php:273
-#: node-dev/shared/StripeSettings.jsx:198
-msgid "Enable Stripe Checkout"
+msgid "Enable the WooCommerce Stripe Checkout payment method"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-payment-gateway.php:275
+msgid "Controls this payment method on WooCommerce checkout and existing-order payment pages. The main Stripe Checkout switch in the plugin settings must also be enabled. Direct cart-to-Stripe checkout uses the main switch independently."
 msgstr ""
 
 #: includes/classes/class-sahcfwc-payment-gateway.php:279
@@ -290,7 +606,7 @@ msgstr ""
 msgid "This order cannot be paid through Stripe Checkout. Please check the order and payment settings."
 msgstr ""
 
-#: includes/classes/class-sahcfwc-payment-gateway.php:501
+#: includes/classes/class-sahcfwc-payment-gateway.php:504
 msgid "Unable to load Stripe Checkout. Please try again or contact the store."
 msgstr ""
 
@@ -446,13 +762,363 @@ msgstr ""
 msgid "WooCommerce stock reservations are unavailable. Update the store database before enabling adjustable quantities."
 msgstr ""
 
-#: includes/pages/class-sahcfwc-dashboard.php:57
+#: includes/classes/class-sahcfwc-refund-admin.php:27
+msgid "Stripe refunds"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:54
+msgid "Amount-only refunds"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:54
+msgid "Refund all or part of the payment. This does not restock products or allocate the refund to product, fee, shipping or tax lines. Do not record another manual WooCommerce refund for the same Stripe refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:56
+msgid "Loading refund status..."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:59
+msgid "Refresh Stripe status"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:60
+msgid "Reload saved status"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:62
+msgid "Opening this panel reads saved information only. Refresh Stripe status verifies the original payment and refund status without creating a refund. Only a confirmed refund request sends money back to the customer."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:64
+msgid "Request an amount-only refund"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:65
+msgid "Refund amount"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:66
+msgid "Use remaining amount"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:67
+msgid "Use a positive amount with a decimal point where needed, without a currency symbol or thousands separators. The original payment currency is used."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:68
+msgid "Order note (optional)"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:70
+msgid "Saved with this refund request in WooCommerce, not sent to Stripe. Do not enter payment credentials."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:71
+msgid "Review refund request"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:74
+msgid "Stripe refund request history"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:75
+msgid "Refund requests"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:75
+msgid "Amount"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:75
+msgid "Status"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:75
+msgid "Updated"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:75
+msgid "Details"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refund-admin.php:77
+msgid "Enable JavaScript to use this refund panel. No refund is submitted automatically."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:33
+msgid "The refund could not be safely verified. Refresh its status or review the payment in Stripe before trying again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:184
+msgid "Review this payment and its WooCommerce refund records before issuing another refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:184
+msgid "A refund is awaiting confirmation. Refresh its status; do not refund it again in Stripe."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:184
+msgid "Amount-only refunds do not allocate product, tax, shipping or fee amounts, restock products, or revoke downloads."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:188
+msgid "Managed Payments refunds use the order currency. Reconcile Stripe refund documents and tax withholding separately; product and tax allocations in WooCommerce remain unchanged."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:194
+msgid "Stripe and WooCommerce records need manual review. This operation will not be replayed."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:196
+msgid "Stripe confirmed the refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:197
+msgid "Stripe reports that the refund failed."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:198
+msgid "Stripe reports that the refund was canceled."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:199
+msgid "Stripe is processing this refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:200
+msgid "This refund requires attention in Stripe."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:201
+msgid "The outcome is not yet known. Do not submit another refund."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:202
+msgid "The refund request is being verified."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-refunds.php:203
+msgid "Review this refund in Stripe and WooCommerce."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:56
+msgid "The Stripe Checkout payment method on the WooCommerce checkout form is disabled. This separate setting does not disable direct-to-Stripe checkout from the cart."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:58
+msgid "The WooCommerce payment method is enabled, but the main Enable Stripe Checkout setting is off. The payment method will remain unavailable until the main setting is enabled in Stripe Settings."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:60
+msgid "The Stripe Checkout payment method is enabled for the WooCommerce checkout form. This saved setting does not verify payment readiness; review the other checks and complete a test order."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:62
+msgid "WooCommerce checkout payment method"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:64
+msgid "Open WooCommerce payment settings"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:74
+msgid "Stripe API key"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:75
+msgid "The key format matches the saved payment mode. Use Check Stripe connection to verify access."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:75
+msgid "Enter a valid secret or restricted API key for the saved payment mode in Stripe Settings."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:77
+msgid "Publishable key"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:78
+msgid "The publishable key format matches the payment mode. Confirm both keys belong to the same Stripe account; this format check cannot verify that."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:78
+msgid "Embedded Checkout requires a publishable key from the same Stripe account and mode as the API key."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:78
+msgid "Hosted Checkout does not require a publishable key. Add one before enabling an Embedded experience."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:81
+msgid "Checkout enabled"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:82
+msgid "Stripe Checkout is enabled. Complete a sandbox order before accepting live payments."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:82
+msgid "Checkout is disabled. Complete setup, then enable it in Stripe Settings when you are ready to test."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:89
+msgid "HTTPS and webhook reachability"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:90
+msgid "This appears to be a local or private site. Use Stripe CLI forwarding or a secure public test tunnel for webhook delivery. Live stores require public HTTPS."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:90
+msgid "The configured store URL uses HTTPS. Public reachability and firewall access still require a real Stripe delivery test."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:90
+msgid "Configure public HTTPS before accepting live payments or using a public Stripe webhook destination."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:92
+#: node-dev/shared/SetupHealth.jsx:21
+#: node-dev/shared/StripeSettings.jsx:226
+msgid "Embedded payment page"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:93
+msgid "A store payment page is not required for Hosted Checkout."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:93
+msgid "A valid published payment page is available. Exclude this page and its query-string URLs from page caching."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:93
+msgid "Save Stripe Settings to create the automatic payment page, or select a published page containing [sahcfwc_checkout]. Do not select Cart, Checkout or My Account."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:95
+#: node-dev/shared/StripeSettings.jsx:245
+msgid "Webhook signing secret"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:96
+msgid "A signing secret is saved. Successful signature verification is checked separately below."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:96
+msgid "Configure a snapshot webhook destination for the selected mode and save its signing secret. Subscribe to checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:102
+msgid "No signature-verified Checkout event has been recorded for these live settings yet. Check the live destination in Stripe and redeliver an existing matching live Checkout event if available, then refresh. Sandbox events do not verify live delivery. Saving a secret alone does not verify delivery."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:103
+msgid "No signature-verified Checkout event has been recorded for these test settings yet. Send a Stripe test event or complete a sandbox checkout, then refresh. Saving a secret alone does not verify delivery."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:104
+msgid "Verified webhook delivery"
+msgstr ""
+
+#. translators: %s: UTC date and time of the last signature-verified Checkout event.
+#: includes/classes/class-sahcfwc-setup-health.php:107
+#, php-format
+msgid "Last signature-verified Checkout event received: %s UTC. This proves delivery only, not that an order was paid. Older activity does not establish current endpoint health."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:108
+msgid "Apple Pay, Google Pay and wallet setup"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:109
+msgid "Verify this website domain is registered for payment methods in Stripe for the selected mode. Wallet availability also depends on Stripe eligibility, HTTPS, browser and device. Domain registration is not checked automatically."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:109
+msgid "Stripe controls wallet availability on Hosted Checkout. Verify eligible methods in Stripe and test on a supported browser and device. Wallet availability is not verified by this checklist."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:133
+msgid "Stripe access has not been checked recently for these settings. Check Stripe connection makes one read-only account request; it does not create a payment."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:134
+msgid "Stripe accepted the API key and account country matches the store. This account read does not verify every restricted-key permission or a successful payment."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:135
+msgid "Stripe accepted the key, but the Stripe account country differs from the WooCommerce store country. This difference does not disable checkout. Review the store location and Stripe account settings, and complete a test payment to verify your configuration."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:137
+msgid "Stripe accepted the sandbox key, but this account reports charges disabled. This account check does not determine whether sandbox payments work; complete a test checkout to verify them. Review account requirements in Stripe before accepting live payments."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:138
+msgid "Stripe accepted the key, but this account reports charges disabled. Review account requirements in Stripe before accepting live payments."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:139
+msgid "Stripe accepted the request, but the account country could not be compared with the store. Review Stripe and WooCommerce country settings."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:140
+msgid "Stripe did not permit this account-read check. Review restricted-key permissions in Stripe; this result alone does not prove payment requests will fail."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:141
+msgid "Stripe rejected the API key. Check the selected mode, key type and saved key in Stripe Settings."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:142
+msgid "Stripe could not be reached or returned an unexpected response. Check outbound HTTPS access and try again later. No payment was created."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:143
+msgid "A connection check was started recently. Wait one minute before trying again."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:144
+msgid "Correct the API key and payment mode before checking the connection. No request was sent."
+msgstr ""
+
+#. translators: %s: UTC date and time of the last Stripe connection check.
+#: includes/classes/class-sahcfwc-setup-health.php:150
+#, php-format
+msgid "Last checked: %s UTC. Connection results expire after ten minutes."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-setup-health.php:153
+msgid "Stripe connection"
+msgstr ""
+
 #: includes/pages/class-sahcfwc-dashboard.php:58
-msgid "SA Hosted Checkout"
+msgid "SA Integration"
+msgstr ""
+
+#: includes/rest-api/class-sahcfwc-refunds.php:49
+msgid "The refund request could not be accepted. Check the amount and note, then refresh Stripe status before trying again."
+msgstr ""
+
+#: includes/rest-api/class-sahcfwc-refunds.php:50
+msgid "This payment is not available for Stripe refund management."
+msgstr ""
+
+#: includes/rest-api/class-sahcfwc-refunds.php:51
+msgid "The refund cannot proceed in its current state. Refresh Stripe status and review the request history before trying again."
+msgstr ""
+
+#: includes/rest-api/class-sahcfwc-refunds.php:52
+msgid "Please wait before checking this refund again."
+msgstr ""
+
+#: includes/rest-api/class-sahcfwc-refunds.php:53
+msgid "The refund outcome could not be confirmed. Do not create another refund. Refresh Stripe status to reconcile the existing request."
 msgstr ""
 
 #: includes/traits/sahcfwc-helpers.php:32
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:383
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:397
 msgid "Automatic (browser language)"
 msgstr ""
 
@@ -616,82 +1282,82 @@ msgstr ""
 msgid "Chinese (Traditional)"
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:57
+#: includes/traits/sahcfwc-order-totals.php:59
 msgid "Payment for this cart is awaiting confirmation. Check your order before paying again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:121
+#: includes/traits/sahcfwc-order-totals.php:123
 msgid "Unable to create an order. Please try again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:137
+#: includes/traits/sahcfwc-order-totals.php:139
 msgid "Coupons are disabled. Remove the coupon from your cart before continuing."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:271
+#: includes/traits/sahcfwc-order-totals.php:273
 msgid "This order does not require payment."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:276
+#: includes/traits/sahcfwc-order-totals.php:280
 msgid "Stripe requires a whole-number order total for this currency."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:279
+#: includes/traits/sahcfwc-order-totals.php:283
 msgid "Complete this order through the WooCommerce checkout."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:295
+#: includes/traits/sahcfwc-order-totals.php:299
 msgid "This checkout is about to expire. Please wait a moment before trying again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:298
-#: includes/traits/sahcfwc-order-totals.php:472
-#: includes/traits/sahcfwc-order-totals.php:564
+#: includes/traits/sahcfwc-order-totals.php:302
+#: includes/traits/sahcfwc-order-totals.php:482
+#: includes/traits/sahcfwc-order-totals.php:576
 msgid "This payment is being processed. Please check your order before trying again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:318
+#: includes/traits/sahcfwc-order-totals.php:327
 msgid "This order changed while checkout was being prepared. Verify the existing payment before trying again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:321
-#: includes/traits/sahcfwc-order-totals.php:459
+#: includes/traits/sahcfwc-order-totals.php:330
+#: includes/traits/sahcfwc-order-totals.php:469
 msgid "Stripe credentials changed while checkout was being prepared. Restore the original credentials and verify this order before retrying."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:342
+#: includes/traits/sahcfwc-order-totals.php:352
 msgid "Quantity changes require a configured Stripe webhook. Please contact the store."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:361
+#: includes/traits/sahcfwc-order-totals.php:371
 msgid "Shipping"
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:364
+#: includes/traits/sahcfwc-order-totals.php:374
 msgid "Rounding adjustment"
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:382
+#: includes/traits/sahcfwc-order-totals.php:392
 msgid "The order cannot be represented accurately in Stripe Checkout. Please contact the store."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:412
+#: includes/traits/sahcfwc-order-totals.php:422
 msgid "Select a shipping country before starting payment."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:430
+#: includes/traits/sahcfwc-order-totals.php:440
 msgid "Order adjustment"
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:452
+#: includes/traits/sahcfwc-order-totals.php:462
 msgid "Checkout settings changed while payment was being prepared. Restore the previous settings and verify the existing payment before trying again."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:469
+#: includes/traits/sahcfwc-order-totals.php:479
 msgid "An active payment session already exists for this order. Return to the cart to start a new checkout."
 msgstr ""
 
-#: includes/traits/sahcfwc-order-totals.php:581
+#: includes/traits/sahcfwc-order-totals.php:593
 msgid "The payment total could not be verified. Please try again or contact the store."
 msgstr ""
 
@@ -940,28 +1606,32 @@ msgstr ""
 msgid "Swedish mobile payments in SEK."
 msgstr ""
 
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:87
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:118
 msgid "The payment mode does not match the event."
 msgstr ""
 
-#: includes/webhooks/class-sahcfwc-stripe-listener.php:97
+#: includes/webhooks/class-sahcfwc-stripe-listener.php:131
 msgid "The payment does not match the order."
 msgstr ""
 
-#: sa-hosted-checkout-for-woocommerce.php:71
-msgid "SA Hosted Checkout for WooCommerce requires WooCommerce 8.6 or later. Update WooCommerce to enable Stripe Checkout."
+#: sa-hosted-checkout-for-woocommerce.php:74
+msgid "SA Integration for Stripe Checkout and WooCommerce requires WooCommerce 8.6 or later. Update WooCommerce to enable Stripe Checkout."
 msgstr ""
 
-#: sa-hosted-checkout-for-woocommerce.php:92
+#: sa-hosted-checkout-for-woocommerce.php:75
+msgid "SA Integration for Stripe Checkout and WooCommerce requires WooCommerce 8.6 or later. Install and activate WooCommerce for this site or network, then reload this page."
+msgstr ""
+
+#: sa-hosted-checkout-for-woocommerce.php:95
 msgid "Settings"
 msgstr ""
 
-#: sa-hosted-checkout-for-woocommerce.php:93
+#: sa-hosted-checkout-for-woocommerce.php:96
 #: node-dev/free-app/components/Header.jsx:56
 msgid "Documentation"
 msgstr ""
 
-#: sa-hosted-checkout-for-woocommerce.php:94
+#: sa-hosted-checkout-for-woocommerce.php:97
 #: node-dev/free-app/components/Header.jsx:45
 msgid "Support"
 msgstr ""
@@ -972,249 +1642,352 @@ msgstr ""
 msgid "Upgrade to Premium "
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:75
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:35
+msgid "Review the Managed Payments configuration before saving."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:39
+msgid "Review and acknowledge the Managed Payments eligibility requirements before enabling this configuration."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:43
+msgid "Acknowledge your tax responsibilities before allowing whole-cart standard Stripe Checkout."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:69
+msgid "Enable Managed Payments"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:71
+msgid "Disabled"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:72
+msgid "Enabled"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:77
+msgid "Activate Managed Payments in Stripe and configure a working webhook before enabling it here."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:78
+msgid "One-time eligible digital products only. Quantities are fixed. Stripe controls final taxes, payment methods and currency conversion. Standard checkout shipping, quantity, branding, language and optional phone/terms settings are not applied to this Managed Payments flow. Test your configuration in a Stripe sandbox before accepting live payments."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:81
+msgid "Configure products individually in WooCommerce. Only eligible digital products with an assigned tax category and your eligibility confirmation can use Managed Payments. Saving settings is not Stripe approval; live use also requires activation and eligibility for your Stripe account."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:84
+msgid "Tax coverage depends on the transaction. Managed Payments does not transfer tax responsibility to Stripe for every sale. For transactions outside its tax coverage, you remain responsible and Stripe Tax is the only supported tax calculation solution."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:86
+msgid "Review Stripe’s tax coverage and exceptions"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:91
+msgid "The saved Managed Payments configuration contains invalid values."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:92
+msgid "Review the configuration or explicitly reset it to disabled defaults. No changes are saved until you submit this form."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:94
+msgid "Reset to disabled defaults"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:99
+msgid "Confirm that you have reviewed the eligibility requirements."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:100
+msgid "I have reviewed Stripe’s eligibility requirements and will only opt in products that meet them."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:104
+msgid "Read Stripe’s Managed Payments eligibility requirements"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:108
+msgid "Mixed or ineligible carts"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:110
+msgid "Block Stripe checkout and ask the customer to adjust the cart"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:111
+msgid "Use standard Stripe Checkout for the entire cart"
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:116
+msgid "Standard checkout does not use Managed Payments for any item in that order."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:117
+msgid "You remain the merchant of record and are responsible for applicable taxes on the entire transaction. Your standard WooCommerce tax and shipping configuration must be suitable. The cart is not split into separate payments."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:121
+msgid "Acknowledge your tax responsibilities for standard checkout."
+msgstr ""
+
+#: node-dev/free-app/components/ManagedPaymentsSettings.jsx:122
+msgid "I explicitly allow the entire mixed or ineligible cart to use standard Stripe Checkout and accept the associated merchant and tax responsibilities."
+msgstr ""
+
+#: node-dev/free-app/components/NavTabs.jsx:79
 msgid "Stripe API key is required. Enter a key in Stripe Settings to enable checkout."
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:85
-msgid "Unable to verify the Stripe connection. Check the API key for the selected mode and try again."
+#: node-dev/free-app/components/NavTabs.jsx:89
+msgid "Review the saved configuration in Setup & health. Use Check Stripe connection there for current Stripe access details."
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:95
-msgid "The WooCommerce store country must match the country associated with your Stripe account."
+#: node-dev/free-app/components/NavTabs.jsx:99
+msgid "The last saved-settings check found different WooCommerce and Stripe account countries. Review Setup & health. This difference does not disable checkout; Stripe still determines payment eligibility."
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:111
+#: node-dev/free-app/components/NavTabs.jsx:115
+#: node-dev/shared/SetupHealth.jsx:118
+msgid "Setup & health"
+msgstr ""
+
+#: node-dev/free-app/components/NavTabs.jsx:121
 msgid "Stripe Settings"
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:120
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:163
+#: node-dev/free-app/components/NavTabs.jsx:130
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:175
+#: node-dev/shared/SetupHealth.jsx:131
 msgid "Checkout Settings"
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:129
+#: node-dev/free-app/components/NavTabs.jsx:139
 #: node-dev/free-app/components/TabContent/LocalPaymentMethods.jsx:104
+#: node-dev/shared/SetupHealth.jsx:132
 msgid "Payment Methods"
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:137
+#: node-dev/free-app/components/NavTabs.jsx:147
 msgid "Stripe Sessions"
 msgstr ""
 
-#: node-dev/free-app/components/NavTabs.jsx:153
+#: node-dev/free-app/components/NavTabs.jsx:163
 msgid "Features"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:69
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:79
 msgid "Checkout settings saved."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:74
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:84
 msgid "Unable to save checkout settings. Please try again."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:104
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:115
 msgid "reset"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:108
-msgid "Submit"
-msgstr ""
-
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:170
-msgid "Checkout Setting"
-msgstr ""
-
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:177
-msgid "Enable Stripe Shipping Address"
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:119
+msgid "Save Checkout Settings"
 msgstr ""
 
 #: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:182
+msgid "Checkout Setting"
+msgstr ""
+
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:191
+msgid "Enable Stripe Shipping Address"
+msgstr ""
+
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:196
 msgid "This option allows the display of the shipping address field on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:188
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:210
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:244
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:272
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:412
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:576
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:202
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:224
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:258
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:286
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:426
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:590
 #: node-dev/shared/StripeSettings.jsx:67
 msgid "Enable"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:195
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:211
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:251
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:279
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:419
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:583
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:209
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:225
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:265
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:293
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:433
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:597
 #: node-dev/shared/StripeSettings.jsx:68
 msgid "Disable"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:206
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:220
 msgid "Allow quantity changes in Stripe Checkout"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:208
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:222
 msgid "Let customers change quantities for eligible products before submitting Stripe Checkout."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:217
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:231
 msgid "WooCommerce discount amounts, shipping charges, fees and taxes stay fixed when quantities change in Stripe Checkout. Coupon rules and other cart pricing rules are not recalculated. Enable only if these fixed charges are appropriate for your store."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:219
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:233
 msgid "Final purchased quantities and totals are synced to WooCommerce after checkout is submitted."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:220
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:234
 msgid "Requires a working Stripe webhook so orders sync even if the customer does not return to your store."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:225
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:239
 msgid "Maximum quantity per product"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:228
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:242
 msgid "Caps each eligible product at this quantity. A higher quantity already in the cart is preserved. Available stock may lower the limit. For stock-managed products, the allowed maximum is reserved while checkout is open."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:230
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:244
 msgid "Enter a whole number from 1 to 999999."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:233
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:247
 msgid "Enable Stripe Terms & Services"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:238
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:252
 msgid "This option allows the display of the terms and services checkbox on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:261
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:275
 msgid "Enable Stripe Phone Number"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:266
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:280
 msgid "This option allows the display of  the phone number field on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:291
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:305
 msgid "Stripe Cancel URL"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:296
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:310
 msgid "This option allows you to be redirected to a new specified URL after canceling an order on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:316
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:330
 msgid "Enter a valid URL."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:330
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:344
 msgid "Text copied successfully!"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:343
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:357
 msgid "WooCommerce Custom ThankYou Page"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:353
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:367
 msgid "This option allows the display of a custom thank-you page after placing an order on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:360
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:374
 msgid "Default"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:367
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:384
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:381
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:398
 msgid "Custom"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:379
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:393
 msgid "Stripe Checkout Language"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:381
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:395
 msgid "Use the customer's browser language or select a language for Stripe Checkout."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:392
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:406
 msgid "Language"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:395
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:409
 msgid "Select a language"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:396
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:410
 msgid "Select a language."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:401
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:415
 msgid "Delete Temporary Order"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:406
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:420
 msgid "This option allows you to delete a temporary order when you return back to the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:434
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:448
 msgid "Custom Text Messages"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:445
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:459
 msgid "Add message after Shipping address"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:455
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:469
 msgid "This option allows the display of customized text after the shipping address field on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:459
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:486
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:513
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:540
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:473
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:500
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:527
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:554
 msgid "Enter text"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:472
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:486
 msgid "Add message after submit"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:482
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:496
 msgid "This option allows the display of customized text after the submit button on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:499
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:513
 msgid "Add message before submit"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:509
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:523
 msgid "This option allows the display of customized text before the submit button on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:526
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:540
 msgid "Customize terms and service text"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:536
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:550
 msgid "This option allows the display of customized terms and service text on the Stripe checkout page."
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:550
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:564
 msgid "Stripe Custom Field Options"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:560
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:574
 msgid "Stripe Custom field options"
 msgstr ""
 
-#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:570
+#: node-dev/free-app/components/TabContent/CheckoutSetting.jsx:584
 msgid "This option allows the display of the custom field on the Stripe checkout page."
 msgstr ""
 
@@ -1459,58 +2232,279 @@ msgstr ""
 msgid "Unable to load secure checkout. Please try again."
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:135
-#: node-dev/frontend/checkout/index.js:497
-#: includes/classes/class-sahcfwc-checkout-experience.php:323
-msgid "Loading secure checkout…"
+#: node-dev/frontend/checkout/index.js:78
+msgid "Reload page"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:202
+#: node-dev/frontend/checkout/index.js:227
 msgid "Secure checkout"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:204
+#: node-dev/frontend/checkout/index.js:229
 msgid "Close"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:206
+#: node-dev/frontend/checkout/index.js:231
 msgid "Close checkout and return to your cart"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:212
+#: node-dev/frontend/checkout/index.js:237
 msgid "Continue on the payment page"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:416
+#: node-dev/frontend/checkout/index.js:489
+msgid "Allow your cart update to finish, then try checkout again. If it does not finish, reload this page."
+msgstr ""
+
+#: node-dev/frontend/checkout/index.js:493
 msgid "Your cart is updating. Please wait and try again."
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:425
+#: node-dev/frontend/checkout/index.js:502
 msgid "Your cart changed. Please review it and start checkout again."
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:486
-#: node-dev/frontend/checkout/index.js:511
+#: node-dev/frontend/checkout/index.js:581
+#: node-dev/frontend/checkout/index.js:606
+#: node-dev/frontend/checkout/index.js:650
 msgid "Open secure checkout"
 msgstr ""
 
-#: node-dev/frontend/checkout/index.js:486
-#: node-dev/frontend/checkout/index.js:512
-#: node-dev/shared/StripeSettings.jsx:185
-#: includes/classes/class-sahcfwc-checkout-experience.php:325
-msgid "Try again"
-msgstr ""
-
-#: includes/classes/class-sahcfwc-checkout-experience.php:327
-msgid "Return to cart"
-msgstr ""
-
-#: includes/classes/class-sahcfwc-checkout-experience.php:328
-msgid "Enable JavaScript to continue to secure checkout."
-msgstr ""
-
-#: node-dev/frontend/checkout/index.js:514
+#: node-dev/frontend/checkout/index.js:609
+#: node-dev/frontend/checkout/index.js:649
 msgid "Your secure checkout opens in a popup. You can reopen it below."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:9
+msgid "Passed"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:10
+msgid "Review needed"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:11
+msgid "Action required"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:12
+msgid "Information"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:15
+msgid "Configuration checks passed"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:16
+msgid "Some checks need review"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:17
+msgid "Setup is incomplete"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:20
+msgid "Hosted Checkout"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:22
+msgid "Embedded popup"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:39
+msgid " (opens in a new tab)"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:106
+msgid "Support report copied."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:109
+msgid "Automatic copying is unavailable. Select and copy the report below."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:119
+msgid "Follow these steps to connect Stripe, choose a checkout experience and verify your store before accepting payments."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:120
+msgid "Setup steps"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:122
+msgid "1. Connect Stripe"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:123
+msgid "Start in test mode. Save your Stripe API key, the matching publishable key for Embedded Checkout, and the webhook signing secret in Stripe Settings."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:124
+msgid "Open Stripe Settings"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:127
+msgid "2. Choose your checkout"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:128
+msgid "Select Hosted Checkout, Embedded payment page or Embedded popup in Stripe Settings. For Embedded Checkout, use Automatic to create the payment page or choose a valid existing page. Enable checkout and save."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:130
+msgid "Choose checkout experience"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:136
+msgid "3. Verify a test payment"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:137
+msgid "Using Stripe test mode, complete a checkout with your products and charges. Confirm that the WooCommerce order is paid and that Stripe shows a successful webhook delivery. These checks do not submit a payment or prove that a payment succeeded."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:138
+msgid "Stripe test payment guide"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:142
+msgid "Saved configuration checks"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:143
+msgid "Checks use saved settings only. Save any changes in the settings tabs, then return here or refresh. Refreshing reads local checks and any cached Stripe connection result; it does not contact Stripe."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:145
+msgid "Refresh checks"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:146
+msgid "Check Stripe connection"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:147
+msgid "Copy support report"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:149
+msgid "Check Stripe connection makes a read-only request using your saved API key for the selected mode. It does not create payments or change Stripe settings. Recent results may be reused briefly to avoid repeated requests."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:151
+msgid "Checking saved configuration…"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:153
+msgid "Unable to refresh the checks"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:153
+msgid "Check your administrator session and network connection, then try again. Any results below are from the previous successful check and may be outdated."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:156
+#: node-dev/shared/StripeSettings.jsx:203
+msgid "Test mode"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:156
+#: node-dev/shared/StripeSettings.jsx:204
+msgid "Live mode"
+msgstr ""
+
+#. translators: %s: Localized date and time when the local checks were refreshed.
+#: node-dev/shared/SetupHealth.jsx:159
+#, js-format
+msgid "Local checks refreshed: %s. Connection and webhook evidence have their own timestamps below."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:161
+msgid "Configuration check results"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:169
+msgid "The support report contains version information, configuration states and diagnostic messages only. It excludes API keys, signing secrets, site addresses and customer or order details. Review it before sharing."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:172
+msgid "Support report"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:179
+msgid "How to configure and verify the webhook"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:181
+msgid "Copy the complete Webhook URL shown in Stripe Settings exactly, including any subdirectory or query string. Plain-permalink URLs may contain index.php?rest_route=. Do not assemble the endpoint yourself or use the WordPress admin/settings URL."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:182
+msgid "In Stripe Workbench, open Webhooks in the matching test or live environment. Open your existing destination or create one for your account. For a new destination, choose Snapshot payloads. Select these events:"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:185
+msgid "For refund synchronization, also select these events. Refund events do not count as proof of Checkout payment delivery:"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:188
+msgid "For a new destination, choose Webhook endpoint. Paste the copied URL and save the destination. Save the matching signing secret in Stripe Settings without sharing it."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:189
+msgid "For sandbox verification, first select test mode and matching test keys in the plugin, then complete a test checkout and inspect the test destination deliveries. In live mode, inspect the live destination and redeliver an existing matching live Checkout event if available. Sandbox events do not verify live delivery. Refresh these checks afterwards; a received event does not by itself prove an order was paid."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:191
+msgid "After changing permalinks, the site address or its installation path, copy the displayed Webhook URL again and update the existing Stripe destination URL in each test/live environment you use. Also do this after upgrading an affected plain-permalink installation. You do not need to recreate the destination just to update its URL. If you create a new destination, save its new signing secret in the plugin for the matching mode. Verify delivery again after any change."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:192
+msgid "Stripe cannot deliver directly to localhost or a private network address. For local testing, use Stripe CLI forwarding with its own signing secret or a securely configured public HTTPS tunnel. Live stores need a publicly accessible HTTPS endpoint and the live destination’s signing secret."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:193
+msgid "Open Stripe Webhooks"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:193
+msgid "Stripe webhook instructions"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:196
+msgid "How amount-only refunds work"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:198
+msgid "Open the paid order in WooCommerce and find Stripe refunds. Select Refresh Stripe status to verify the original payment and any existing refunds."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:199
+msgid "Enter a partial amount or choose Use remaining amount. Review the amount, currency and original payment mode, then confirm the refund request."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:200
+msgid "If a request is pending or its outcome is unknown, refresh its status instead of creating another refund. WooCommerce records the refund only after Stripe confirms success. Review warnings must be resolved before requesting more money back."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:202
+msgid "These refunds do not restock products or allocate amounts to product, fee, shipping or tax lines. Do not add a second manual WooCommerce refund for a Stripe refund already recorded by this plugin. Keep the original payment mode API key available when switching the storefront between test and live mode."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:205
+msgid "Wallets, HTTPS and going live"
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:206
+msgid "For Embedded Checkout, check payment-method domain registration in Stripe for the actual domain used by your payment page. Apple Pay and Google Pay also depend on Stripe eligibility, enabled methods, the customer’s browser and device. Saving keys or passing a connection check does not verify wallet availability."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:207
+msgid "Keep the payment page and its private query-string URLs out of page caches. Use HTTPS in production. Before going live, switch to matching live API keys and the live webhook signing secret, repeat these configuration checks, and confirm that your store’s required payment methods are available."
+msgstr ""
+
+#: node-dev/shared/SetupHealth.jsx:208
+msgid "Stripe payment-method domain instructions"
 msgstr ""
 
 #: node-dev/shared/StripeSettings.jsx:70
@@ -1587,16 +2581,12 @@ msgstr ""
 msgid "Stripe settings"
 msgstr ""
 
+#: node-dev/shared/StripeSettings.jsx:198
+msgid "Enable Stripe Checkout"
+msgstr ""
+
 #: node-dev/shared/StripeSettings.jsx:201
 msgid "Stripe mode"
-msgstr ""
-
-#: node-dev/shared/StripeSettings.jsx:203
-msgid "Test mode"
-msgstr ""
-
-#: node-dev/shared/StripeSettings.jsx:204
-msgid "Live mode"
 msgstr ""
 
 #: node-dev/shared/StripeSettings.jsx:207
@@ -1635,10 +2625,6 @@ msgstr ""
 msgid "Embedded — popup"
 msgstr ""
 
-#: node-dev/shared/StripeSettings.jsx:226
-msgid "Embedded payment page"
-msgstr ""
-
 #: node-dev/shared/StripeSettings.jsx:227
 msgid "Use a dedicated page containing [sahcfwc_checkout]. Automatic creates one when you save. Popup checkout also uses this page for order-payment links and redirects."
 msgstr ""
@@ -1661,10 +2647,6 @@ msgstr ""
 
 #: node-dev/shared/StripeSettings.jsx:242
 msgid "Copy this URL into your Stripe webhook destination."
-msgstr ""
-
-#: node-dev/shared/StripeSettings.jsx:245
-msgid "Webhook signing secret"
 msgstr ""
 
 #: node-dev/shared/StripeSettings.jsx:248

@@ -7,7 +7,7 @@
 body.sahcfwc-checkout-modal-open { overflow: hidden; }
 .sahcfwc-checkout-backdrop { position: fixed; inset: 0; z-index: 99999; background: #0009; }
 .sahcfwc-checkout-backdrop[hidden] { display: none; }
-.sahcfwc-checkout-dialog { position: fixed; top: 50%; left: 50%; z-index: 100000; transform: translate(-50%, -50%); margin: 0; overflow: auto; overscroll-behavior: contain; padding: 0; border: 0; border-radius: 12px; width: min(1100px, calc(100vw - 32px)); max-width: 1100px; max-height: calc(100dvh - 32px); color: #202124; background: #fff; box-shadow: 0 12px 60px #0005; }
+.sahcfwc-checkout-dialog { position: fixed; top: 50%; left: 50%; right: auto; z-index: 100000; transform: translate(-50%, -50%); margin: 0; overflow: auto; overscroll-behavior: contain; padding: 0; border: 0; border-radius: 12px; width: min(1100px, calc(100vw - 32px)); max-width: 1100px; max-height: calc(100dvh - 32px); color: #202124; background: #fff; box-shadow: 0 12px 60px #0005; }
 .sahcfwc-checkout-dialog:not([open]) { display: none; }
 .sahcfwc-checkout-dialog-header { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 16px 20px; border-bottom: 1px solid #ddd; background: #fff; }
 .sahcfwc-checkout-dialog-header h2 { margin: 0; font: 600 20px/1.4 system-ui, sans-serif; color: inherit; }

@@ -1,10 +1,34 @@
-# SA Hosted Checkout for WooCommerce
+# SA Integration for Stripe Checkout and WooCommerce
 
 ## Description
 
-SA Hosted Checkout for WooCommerce lets you choose how customers pay: redirect to Stripe's hosted checkout, embed checkout on a page in your store, or open it in a popup. All three experiences are available in the free version, with branding controls for your display name, colors, font and corner shape. Hosted Checkout also supports a custom logo.
+SA Integration for Stripe Checkout and WooCommerce lets you choose how customers pay: redirect to Stripe's hosted checkout, embed checkout on a page in your store, or open it in a popup. All three experiences are available in the free version, with branding controls for your display name, colors, font and corner shape. Hosted Checkout also supports a custom logo.
 
-Customers review their cart in WooCommerce and pay through Stripe Checkout. The free version includes WooCommerce cart coupons, payment-method selection, checkout language selection and optional quantity changes for eligible products. The plugin carries the saved order's discounts, fees, shipping and taxes into the payment total and verifies Stripe payment confirmations before marking an order paid. Additional premium tools include checkout custom fields and text, a session-management screen and administrator-only test mode.
+Customers review their cart in WooCommerce and pay through Stripe Checkout. The free version includes WooCommerce cart coupons, checkout language selection and standard Checkout payment-method selection and optional quantity changes for eligible products. Standard Checkout carries the saved order's discounts, fees, shipping and taxes into the payment total. Optional Managed Payments provides a separate, default-off path for eligible one-time automated digital products, with Stripe-calculated final tax. Both paths verify payment confirmations before marking an order paid. Additional premium tools include checkout custom fields and text, a session-management screen and administrator-only test mode.
+
+## Version 1.3.4
+
+Version 1.3.4 improves checkout-button handling for WooCommerce Cart and Mini-Cart blocks across Hosted, Embedded Page and Embedded Popup checkout. Classic checkout links continue to respect existing validation handlers, and unsupported checkout response modes show a recoverable error. Existing settings and payment verification are unchanged. See [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.3.3
+
+Version 1.3.3 removes automatic Stripe account requests from gateway registration and settings-tab checks, recognizes network-activated WooCommerce, and keeps the gateway listed when account-read diagnostics fail or store/account countries differ. Payment enablement, credential and order-verification safeguards remain in place. Setup & health explains the two checkout switches separately, and displayed webhook URLs support plain permalinks and subdirectory sites. Existing settings and disabled defaults are preserved. After updating an affected plain-permalink site, copy the displayed Webhook URL into each existing Stripe test/live destination and verify delivery. See [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.3.2
+
+Version 1.3.2 updates the plugin's display name to SA Integration for Stripe Checkout and WooCommerce. Existing settings, checkout behaviour and plugin identifiers are unchanged. See [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.3.1
+
+Version 1.3.1 improves settings-page connection warnings, prevents outdated status responses from replacing newer results, and clarifies the checkout settings save button. Existing checkout settings and payment behaviour are unchanged. See [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.3.0
+
+Version 1.3.0 adds opt-in Managed Payments to the free edition, with product/variation eligibility configuration, all three checkout experiences, saved coupon allocation, final tax/accounting verification and amount-only refund synchronization. Managed Payments keeps quantities fixed and excludes shipping, additional fee lines and subscriptions. Mixed or unsupported carts are blocked unless the merchant explicitly acknowledges standard Checkout for the entire cart. Configuration is not Stripe approval; account/product eligibility and tax-coverage exceptions apply. See the [Managed Payments setup and review guide](docs/managed-payments-review.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.2.0
+
+Version 1.2.0 adds a Setup & health screen, full and partial amount-only Stripe refunds for eligible plugin orders, and Mini-Cart, popup keyboard and RTL improvements. Refunds do not restock products or allocate amounts to product, fee, shipping or tax lines. See the usage instructions below and [CHANGELOG.md](CHANGELOG.md).
 
 ## Version 1.1.1
 
@@ -20,18 +44,22 @@ Version 1.1.1 bypasses the standard WooCommerce form on ordinary checkout-page v
 
 * Stripe authentication is supported using either a *Standard API Key* or a *Restricted API Key*.
 * Choose Hosted Checkout, Embedded Checkout on a store page, or Embedded Checkout in a popup
+* Opt in to Managed Payments for supported, eligible one-time digital products, with per-product tax categories, variation controls and explicit whole-cart routing
+* Find configuration issues in Setup & health, check your Stripe connection, review test/live webhook delivery indicators and copy a redacted support report
+* Request full or partial amount-only Stripe refunds for eligible plugin-paid orders and track their status from the WooCommerce order screen; no automatic restocking or item-level refund allocation
+* Clearer Mini-Cart error messages, keyboard navigation and right-to-left layout improvements for popup checkout
 * Customize the checkout display name, background and button colors, font and corner shape, or inherit your Stripe Dashboard branding; add a custom logo for Hosted Checkout
 * Create a dedicated payment page automatically, or choose a published page containing `[sahcfwc_checkout]`
 * WooCommerce coupons and discounts applied in the cart are reflected in Stripe Checkout
-* Include WooCommerce fees, shipping and taxes in the payment total, with separate lines for additional charges
-* Choose eligible Stripe payment methods, including Cards and supported local payment methods
+* Include WooCommerce fees, shipping and taxes in standard Checkout, with separate lines for additional charges
+* Choose eligible standard Checkout payment methods, including Cards and supported local payment methods
 * Use the customer's browser language or choose a supported Stripe Checkout language
-* Allow quantity changes for eligible products in Stripe Checkout (optional, disabled by default)
+* Allow quantity changes for eligible products in standard Checkout (optional, disabled by default); Managed Payments quantities remain fixed
 * Enable or Disable Phone Number field on Stripe Checkout
 * Add or remove Terms & Services checkbox from Stripe Checkout
 * Set an optional Hosted Checkout cancellation URL, or return customers to the cart
 
-Payment-method availability and quantity-adjustment limits are explained below.
+Payment-method availability and quantity-adjustment limits are explained below. Managed Payments has separate eligibility and tax handling; its scope excludes subscriptions, shipping and fee lines. Standard Checkout settings do not override Stripe's Managed Payments rules.
 
 ### 🌟 Premium Version - Features: 🎯
 
@@ -46,12 +74,12 @@ Get the [premium version](https://www.sleekalgo.com/sa-hosted-checkout-for-wooco
 
 ### 👉 Video Tutorial 👈
 
-https://www.youtube.com/watch?v=2ktSTBzG95c
+https://www.youtube.com/watch?v=HabYcVLdrkI
 
 
 ### Documentation 📚
 
-Discover how to make the most of SA Hosted Checkout for WooCommerce with our detailed and user-friendly [documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide).
+Discover how to make the most of SA Integration for Stripe Checkout and WooCommerce with our detailed and user-friendly [documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide).
 
 ### 🌐 Translation Ready 🤩
 
@@ -59,7 +87,7 @@ The plugin includes translatable interface strings. Contribute translations thro
 
 ### ⏩ Use of Third-Party Libraries 🛠️ 
 
-The *SA Hosted Checkout for WooCommerce* plugin has been built using the following third-party libraries to enhance functionality and user experience:
+The *SA Integration for Stripe Checkout and WooCommerce* plugin has been built using the following third-party libraries to enhance functionality and user experience:
 
 - [Stripe PHP SDK](https://github.com/stripe/stripe-php) – This SDK is integrated to support [Stripe Checkout](https://stripe.com/payments/checkout), allowing secure and seamless payment processing.
 - [React.js](https://react.dev/) – React.js is used to manage the plugin’s admin interface components for a dynamic and responsive user experience.
@@ -74,7 +102,7 @@ The *SA Hosted Checkout for WooCommerce* plugin has been built using the followi
 
 ### Become a Contributor 👨🏻‍💻
 
-*SA Hosted Checkout for WooCommerce* is an open-source project, and we welcome contributors to be part of our vibrant community! Help us improve the plugin and make it even better.
+*SA Integration for Stripe Checkout and WooCommerce* is an open-source project, and we welcome contributors to be part of our vibrant community! Help us improve the plugin and make it even better.
 
 ### 🤝 Support 👀
 
@@ -92,6 +120,17 @@ Install a supported version of WooCommerce before activating this plugin. See th
 5. For Embedded Checkout, use the Automatic payment-page option or select a published page containing `[sahcfwc_checkout]`. Save settings to create the automatic page.
 6. Optionally enable Checkout branding. Leave any field empty to inherit its Stripe Dashboard setting. Logo overrides apply to Hosted Checkout only and require a public HTTPS PNG, JPEG or SVG image URL.
 7. Use HTTPS for production Embedded Checkout and exclude its payment page from page caching. Test products, coupons, shipping, taxes, payment methods and webhook delivery before enabling live payments.
+8. To use Managed Payments, activate it in the matching Stripe environment, enable its default-off Checkout Settings section and configure each eligible virtual product/variation. Follow the [Managed Payments guide](docs/managed-payments-review.md), including tax categories, eligibility confirmations, whole-cart routing and signed webhook requirements. Verify in a sandbox before live use.
+
+Open **Setup & health** after saving settings. **Refresh checks** reads saved configuration and cached connection results; **Check Stripe connection** makes a read-only account request, not a payment. Complete a sandbox checkout to verify payment handling. The webhook receipt indicator applies to the selected configuration and payment mode; a received event does not by itself establish that an order was paid. **Copy support report** excludes keys, signing secrets, site addresses and customer/order details; review it before sharing.
+
+### Amount-only Stripe refunds
+
+Open an eligible paid order in WooCommerce and use its **Stripe refunds** panel. Select **Refresh Stripe status**, enter a partial amount or choose **Use remaining amount**, then review and confirm the amount, currency and original payment mode. Opening the panel or refreshing status does not create a refund. WooCommerce records the refund only after Stripe confirms success.
+
+These refunds do not restock products, change product/fee/shipping/tax allocations or revoke downloads. They are not itemized returns. Keep the original payment's test/live credentials available, with permissions to read the original payment and create/read refunds. An older order without the saved payment identifiers and matching order snapshot cannot be refunded automatically by this panel.
+
+If a request is pending, unknown or requires review, refresh its status and inspect the original payment in Stripe. Do not start another refund or add a manual WooCommerce refund for the same payment amount. An uncertain request is not automatically resubmitted; an available retry uses its saved request identity. Resolve manual-review warnings before requesting another refund.
 
 ## Checkout setup and limitations
 
@@ -125,7 +164,7 @@ Changes apply to new checkout sessions, not sessions already open. They do not c
 
 ### Payment methods and language are free
 
-In Payment Methods, the default mode keeps card-only payments. A custom selection can include Cards and eligible local methods such as Link, iDEAL | Wero, Klarna, SEPA Direct Debit, ACH Direct Debit and USD bank transfer. Card brands belong to the Cards choice; USD bank transfer is different from ACH Direct Debit. Link requires Cards to be selected, and Canadian pre-authorized debit requires a Personal or Business mandate type.
+For standard Checkout, Payment Methods defaults to card-only payments. A custom selection can include Cards and eligible local methods such as Link, iDEAL | Wero, Klarna, SEPA Direct Debit, ACH Direct Debit and USD bank transfer. Card brands belong to the Cards choice; USD bank transfer is different from ACH Direct Debit. Link requires Cards to be selected, and Canadian pre-authorized debit requires a Personal or Business mandate type. Managed Payments uses Stripe's own available methods instead of this selection.
 
 Enable the selected methods in Stripe. Availability depends on the Stripe account, business and customer countries, currency, order amount and other eligibility rules. Selecting a method does not guarantee that Stripe will display it. Consult [Stripe's payment-method support](https://docs.stripe.com/payments/payment-methods/payment-method-support).
 
@@ -135,11 +174,13 @@ In Checkout Settings, use automatic browser-language detection or choose a suppo
 
 Cart coupons are supported in the free version. Enable coupon codes in WooCommerce > Settings > General if needed; the plugin does not change this setting. Apply coupons in the WooCommerce cart before opening Stripe Checkout. The plugin does not add Stripe coupon-code entry. Coupon eligibility and usage restrictions still apply: once-per-customer coupons require login, and guests using higher per-customer limits need a valid billing email before applying the coupon or must log in.
 
-Checkout starts with the saved WooCommerce order total. Positive fees and taxes appear as separate lines, with shipping shown as a separate charge. Changing an address in Stripe Checkout does not recalculate WooCommerce shipping or taxes. Set up and verify the cart's shipping destination and totals before opening checkout. Embedded display does not add live recalculation of WooCommerce prices or charges.
+Standard Checkout starts with the saved WooCommerce order total. Positive fees and taxes appear as separate lines, with shipping shown as a separate charge. Changing an address in standard Checkout does not recalculate WooCommerce shipping or taxes. Set up and verify the cart's shipping destination and totals before opening checkout. Embedded display does not add live recalculation of WooCommerce prices or charges.
+
+Managed Payments allocates saved product discounts before checkout and records Stripe's verified final customer tax as native WooCommerce tax. Inclusive prices retain their inclusive amount while Stripe determines the final net/tax split. The order stays in the integration currency, with any verified customer presentment amount shown separately. Exact rounding and coupon identity/reservation checks apply. See the [guide's accounting and refund limits](docs/managed-payments-review.md#order-accounting-and-refunds), including tax-coverage exceptions and unchanged item/tax allocations after amount-only refunds.
 
 ### Optional quantity changes
 
-The free "Allow quantity changes in Stripe Checkout" option is disabled by default and requires a working Stripe webhook. Eligible simple products and variations can be adjusted within the allowed limits. Sold-individually products and lines needing split prices stay fixed. Carts with fractional quantities keep fixed quantities. Customers cannot remove a product by setting its quantity to zero, and discounts can impose a higher minimum.
+The free standard Checkout "Allow quantity changes in Stripe Checkout" option is disabled by default and requires a working Stripe webhook. Eligible simple products and variations can be adjusted within the allowed limits. Sold-individually products and lines needing split prices stay fixed. Carts with fractional quantities keep fixed quantities. Customers cannot remove a product by setting its quantity to zero, and discounts can impose a higher minimum. Managed Payments keeps quantities fixed after checkout opens.
 
 WooCommerce discount amounts, shipping charges, fees and taxes stay fixed when quantities change in Stripe Checkout. Coupon rules and other cart pricing rules are not recalculated. Enable only if these fixed charges are appropriate for your store. An existing percentage coupon's calculated discount amount, for example, does not grow when the customer adds more units in Stripe.
 
@@ -149,23 +190,39 @@ Verified final quantities and totals are synced to WooCommerce after checkout is
 
 ### Webhooks and checkout compatibility
 
-Copy the webhook endpoint URL from Stripe Settings into the matching Stripe test or live environment. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, then save that endpoint's signing secret in the plugin. The listener also accepts `payment_intent.succeeded` and `charge.succeeded`; subscribing to all Stripe events is unnecessary.
+Copy the complete **Webhook URL** from Stripe Settings exactly into the matching Stripe test or live destination, including any subdirectory or query string. Plain-permalink sites may use an address containing `index.php?rest_route=` instead of a pretty REST path. Do not assemble the endpoint yourself or copy the WordPress admin/settings URL. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, then save that destination's signing secret in the plugin. The listener also accepts `payment_intent.succeeded` and `charge.succeeded`; subscribing to all Stripe events is unnecessary.
 
-Use a publicly reachable HTTPS endpoint and verify successful delivery in Stripe. A working webhook is required for delayed-payment methods and quantity adjustment and keeps orders in sync even if customers do not return. Submission is not proof of successful payment; see [Stripe's post-payment event guidance](https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted).
+After changing permalinks, the site address or its installation path, copy the displayed URL again and update the existing Stripe destination URL in each test/live environment you use. The same step is needed after upgrading an affected plain-permalink installation. You do not need to recreate an existing destination just to update its URL. If you create a new destination, save its new signing secret in the plugin for the matching mode. Verify successful delivery again after the change.
+
+For refund synchronization, also select `refund.created`, `refund.updated` and `refund.failed`. Verified refund events trigger a check of Stripe's authoritative refund status; they do not count as Checkout-delivery health evidence. Refunds initiated in Stripe can be synchronized for eligible plugin orders, but do not add a duplicate manual refund in WooCommerce. Test delivery in the same environment as the original payment; sandbox delivery does not verify live delivery.
+
+Use a publicly reachable HTTPS endpoint and verify successful delivery in Stripe. A working signed webhook is required for Managed Payments, delayed-payment methods and quantity adjustment and keeps orders in sync even if customers do not return. Submission is not proof of successful payment; see [Stripe's post-payment event guidance](https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted).
 
 The selected checkout experience is supported from WooCommerce Cart and Mini-Cart block buttons and ordinary checkout-page visits. For carts requiring payment, both classic Checkout shortcode pages and WooCommerce Checkout block pages show the Stripe launcher instead of the standard WooCommerce form. This is a form replacement, not a payment-method option inside the Checkout block. The separate classic gateway supports existing-order payment flows. JavaScript is required. Empty carts, zero-total orders, order-payment and receipt endpoints, and API requests are excluded from the ordinary-page takeover. Custom buttons, themes and checkout extensions still require store-specific testing.
 
-In popup mode, supported cart-button clicks are handled before WooCommerce's navigation handler. WooCommerce's `cart_proceed_to_checkout` event is not emitted for those intercepted clicks. Extensions relying on that event or other button-click handlers require separate compatibility testing.
+Supported WooCommerce Cart and Mini-Cart block checkout buttons are handled before WooCommerce's navigation handler in all three checkout modes. WooCommerce's `cart_proceed_to_checkout` event is not emitted for those intercepted block-button clicks. Classic checkout links retain their target and bubbling validation handlers. Extensions relying on button-click events require separate compatibility testing.
 
 ## External services
 
 The plugin uses Stripe Checkout and requires a Stripe account. Its server requests verify account configuration and create, retrieve or expire checkout sessions and verify payment status. Requests contain order references and verification metadata, product information and public image URLs, quantities, amounts, discounts, fees, shipping, taxes, currency, return URLs and billing email when available. Enabled branding overrides also send the selected appearance values; Hosted Checkout can also receive a public logo URL. Stripe retrieves the logo; WordPress does not download it through this feature. USD bank transfers require a Stripe customer associated with the order.
+
+Managed Payments additionally sends opted-in products' digital tax categories and saved request verification references. Verified final customer product/tax amounts and any separate presentment currency/amount are stored for order accounting, payment confirmation and refund reconciliation. Product configuration is not an application for Stripe approval.
+
+The refund panel retrieves the original Checkout Session, PaymentIntent, Charge and refund records. A confirmed refund request sends Stripe the original payment reference, refund amount, fixed reason `requested_by_customer`, order ID and a unique refund-operation identifier. The optional refund note remains in WooCommerce and is not sent to Stripe. Webhook handling and bounded follow-up checks retrieve refund status without creating another refund.
 
 When checkout is enabled or an existing payment page is opened, the storefront loads Stripe.js directly from `js.stripe.com`. Customers' browsers connect to Stripe to provide its payment interface and payment security services. Payment details are entered in Stripe's hosted page or Stripe-controlled embedded interface. Customer contact and address information may also be collected according to checkout settings. Verified payment status, customer details and eligible final quantity changes are returned to update the WooCommerce order.
 
 See the [Stripe Privacy Policy](https://stripe.com/privacy) and [Stripe Services Agreement](https://stripe.com/legal/ssa).
 
 ## Development Environment Setup
+
+### Managed Payments implementation and review
+
+Checkout Settings includes a default-off Managed Payments section. WooCommerce's product editor has a Managed Payments panel for product opt-in, digital tax category and merchant eligibility confirmation. Variations can inherit the entire parent classification, override it, or disable it. Saved configuration is not Stripe approval.
+
+The implementation includes dedicated Managed Payments checkout creation, verified final tax/order handling, refund safeguards and accounting disclosures. Read the [Managed Payments setup and review guide](docs/managed-payments-review.md) for the supported one-time digital-product scope, product/variation setup, explicit whole-cart fallback, coupon and rounding limits, refund handling and tax-responsibility exceptions. Existing payable or uncertain attempts retain verified recovery; fresh replacements recheck the applicable policy. Release packaging and publication are separate from implementation and test results.
+
+Repository-only offline tests are in `tests/free-managed-payments-*-regression.php` and the matching settings/product UI `.cjs` files. Actual local WordPress tests require the deny-all Stripe/HTTP/mail bootstrap `tests/managed-payments-offline-bootstrap.php` via WP-CLI `--require`; the integration suite rolls back its fixtures and settings. This bootstrap does not change production networking. `SAHCFWC_TEST_STORAGE=cpt` or `hpos` selects process-local order storage for that suite without changing saved storage options. Test files and private QA evidence are excluded from the distributed plugin.
 
 ### PHP Setup
 
@@ -226,6 +283,10 @@ npx cross-env NODE_ENV=production CREATE_ZIP=no npm run build
 ```
 
 The `build:development` and `build:production` scripts rebuild Composer dependencies and the scoped Stripe SDK; they are dependency-maintenance tasks, not the JavaScript asset build. They are not required to package the bundled runtime.
+
+The order-level refund panel uses readable native JavaScript and CSS in `assets/refunds`. These are canonical runtime sources, not generated files. Keep them outside `assets/backend`, which is cleaned during an admin build, and include them in release packages.
+
+The Managed Payments product-editor controls likewise use canonical readable JavaScript and CSS in `assets/managed-payments`. Keep those files in the package alongside the compiled admin bundle and its readable `node-dev` source.
 
 For releases, package only the plugin runtime files, bundled licenses, readable admin/shared/storefront source and build configuration. Include all three source directories so the distributed assets can be rebuilt. Exclude local environments, credentials, test artifacts, `.git` and `node_modules`. The legacy `build:zip` task replaces shared backup folders and is not the release packaging workflow.
 

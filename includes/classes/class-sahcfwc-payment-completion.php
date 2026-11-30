@@ -8,6 +8,7 @@ namespace SAHCFWC\Classes;
 
 require_once dirname( __DIR__ ) . '/traits/sahcfwc-order-totals.php';
 require_once __DIR__ . '/class-sahcfwc-quantity-adjustment.php';
+require_once __DIR__ . '/class-sahcfwc-managed-payments-completion.php';
 
 class SAHCFWC_Payment_Completion {
 	const GATEWAY = 'sahcfwc_stripe_checkout';
@@ -25,6 +26,16 @@ class SAHCFWC_Payment_Completion {
 
 	/** Only the stored session or a private order key may locate an order. */
 	public static function find_order( $session_id, $metadata = null, $order_id = 0 ) {
+		// Managed Payments uses an opaque binding, never exposes the private Woo order key.
+		if ( ! $order_id && 'managed' === self::value( $metadata, 'sahcfwc_payment_model' ) ) {
+			$candidate_id = self::value( $metadata, 'sahcfwc_order_id' );
+			if ( is_string( $candidate_id ) && preg_match( '/^[1-9][0-9]*$/D', $candidate_id ) && (string) (int) $candidate_id === $candidate_id ) {
+				$candidate = wc_get_order( (int) $candidate_id );
+				if ( $candidate instanceof \WC_Order && self::GATEWAY === $candidate->get_payment_method()
+					&& SAHCFWC_Managed_Payments_Completion::metadata_matches( $candidate, $metadata ) ) { return $candidate; }
+			}
+			return false;
+		}
 		$key = (string) self::value( $metadata, 'sahcfwc_order_key', '' );
 		if ( ! $order_id && $key ) {
 			$order_id = wc_get_order_id_by_order_key( $key );
@@ -71,11 +82,14 @@ class SAHCFWC_Payment_Completion {
 		if ( ! $key || 0 !== strpos( $key, $prefix ) ) {
 			return self::error( 'sahcfwc_missing_key', __( 'Stripe is not configured for this order.', 'sa-hosted-checkout-for-woocommerce' ), 503 );
 		}
-		return new \SAHCFWC\Libraries\Stripe\StripeClient( $key );
+		return new \SAHCFWC\Libraries\Stripe\StripeClient( SAHCFWC_Managed_Payments_Completion::is_managed( $order )
+			? array( 'api_key' => $key, 'stripe_version' => SAHCFWC_Managed_Payments_Contract::API_VERSION ) : $key );
 	}
 
 	/** Bind the authenticated Stripe response to the saved financial snapshot. */
 	public static function validate( $order, $session, $client ) {
+		if ( SAHCFWC_Managed_Payments_Completion::is_managed( $order ) ) { return SAHCFWC_Managed_Payments_Completion::validate( $order, $session, $client ); }
+		if ( true === self::value( self::value( $session, 'managed_payments' ), 'enabled' ) ) { return self::error( 'sahcfwc_payment_model_mismatch', __( 'The payment model does not match this order.', 'sa-hosted-checkout-for-woocommerce' ) ); }
 		if ( ! $order instanceof \WC_Order || self::GATEWAY !== $order->get_payment_method() || 'trash' === $order->get_status() ) {
 			return self::error( 'sahcfwc_invalid_order', __( 'This checkout does not match a payable order.', 'sa-hosted-checkout-for-woocommerce' ) );
 		}
@@ -204,7 +218,7 @@ class SAHCFWC_Payment_Completion {
 			if ( $order->has_status( array( 'refunded', 'trash' ) ) ) {
 				return self::error( 'sahcfwc_order_closed', __( 'This order can no longer be completed.', 'sa-hosted-checkout-for-woocommerce' ) );
 			}
-			$quantities = SAHCFWC_Quantity_Adjustment::validate( $order, $session, $client, true );
+			$quantities = self::finalize_financials( $order, $session, $client );
 			if ( is_wp_error( $quantities ) ) { return $quantities; }
 			self::set_customer_details( $order, $session );
 			// Persist the receipt data before normal WooCommerce payment emails are triggered.
@@ -238,7 +252,7 @@ class SAHCFWC_Payment_Completion {
 		$intent_id = self::value( $session, 'payment_intent', '' );
 		if ( is_object( $intent_id ) ) { $intent_id = self::value( $intent_id, 'id', '' ); }
 		if ( ! $intent_id ) { return self::error( 'sahcfwc_missing_transaction', __( 'The payment could not be verified.', 'sa-hosted-checkout-for-woocommerce' ), 503 ); }
-		$quantities = SAHCFWC_Quantity_Adjustment::validate( $order, $session, $client, true );
+		$quantities = self::finalize_financials( $order, $session, $client );
 		if ( is_wp_error( $quantities ) ) { return $quantities; }
 		self::set_customer_details( $order, $session );
 		$order->update_meta_data( 'sahcfwc_pending_session_id', self::value( $session, 'id' ) );
@@ -257,8 +271,15 @@ class SAHCFWC_Payment_Completion {
 			if ( 'complete' !== self::value( $session, 'status' ) ) {
 				return self::error( 'sahcfwc_event_pending', __( 'Payment confirmation is still being processed. Please retry.', 'sa-hosted-checkout-for-woocommerce' ), 503 );
 			}
+			if ( SAHCFWC_Managed_Payments_Completion::is_managed( $order ) && $order->has_status( 'failed' )
+				&& $order->get_meta( SAHCFWC_Managed_Payments_Completion::FINAL_SESSION, true ) === self::value( $session, 'id' )
+				&& $order->get_meta( 'sahcfwc_failed_session_id', true ) === self::value( $session, 'id' ) ) {
+				// The native ledger was verified above. Failed payments have already
+				// released stock/coupon holds; a duplicate must not reacquire them.
+				return $order;
+			}
 			if ( ! $order->is_paid() && ! $order->get_meta( 'sahcfwc_completed_session_id', true ) && 'complete' === self::value( $session, 'status' ) && 'unpaid' === self::value( $session, 'payment_status' ) && $order->has_status( array( 'pending', 'on-hold', 'failed' ) ) ) {
-				$quantities = SAHCFWC_Quantity_Adjustment::validate( $order, $session, $client, true );
+				$quantities = self::finalize_financials( $order, $session, $client );
 				if ( is_wp_error( $quantities ) ) { return $quantities; }
 				$order->update_meta_data( 'sahcfwc_failed_session_id', self::value( $session, 'id' ) );
 				$order->save();
@@ -271,6 +292,13 @@ class SAHCFWC_Payment_Completion {
 			}
 			return $order;
 		} );
+	}
+
+	/** Only the selected immutable payment model may update financial fields. */
+	private static function finalize_financials( $order, $session, $client ) {
+		return SAHCFWC_Managed_Payments_Completion::is_managed( $order )
+			? SAHCFWC_Managed_Payments_Completion::validate( $order, $session, $client, true )
+			: SAHCFWC_Quantity_Adjustment::validate( $order, $session, $client, true );
 	}
 
 	/** Older WooCommerce releases do not restore coupon usage on failed payments. */

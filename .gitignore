@@ -4,3 +4,16 @@
 composer.lock
 node-dev/node_modules/
 node-dev/package-lock.json
+
+# Local credentials, test sites and publication artifacts are not plugin source.
+.env
+.env.*
+!.env.example
+.private/
+/private/
+/.local-sites/
+/qa-reports/
+/releases/
+/.tmp/
+/.cache/
+/*.zip

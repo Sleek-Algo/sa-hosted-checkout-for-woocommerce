@@ -12,6 +12,11 @@ import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 import { __ } from '@wordpress/i18n';
 import '../../styles/checkoutSetting.scss';
+import ManagedPaymentsSettings, {
+	managedPaymentsDefaults,
+	managedPaymentsValidationError,
+	normalizeManagedPaymentsValues,
+} from '../ManagedPaymentsSettings';
 import {
 	ProCard,
 	ProForm,
@@ -57,6 +62,11 @@ const CheckoutSetting = () => {
 	};
 
 	const handleClick = async ( formData ) => {
+		const managedPaymentsError = managedPaymentsValidationError( formData );
+		if ( managedPaymentsError ) {
+			message.error( managedPaymentsError );
+			return false;
+		}
 		setIsApiProcessing( true );
 		message.config( { top: 100 } );
 		try {
@@ -80,6 +90,7 @@ const CheckoutSetting = () => {
 	};
 
 	const formInitialValues = {
+		...managedPaymentsDefaults,
 		sahcfwc_stripe_shipping_address_status: '',
 		sahcfwc_stripe_terms_condition_status: '',
 		sahcfwc_stripe_phone_num_status: '',
@@ -106,7 +117,7 @@ const CheckoutSetting = () => {
 							'sa-hosted-checkout-for-woocommerce'
 						),
 						submitText: __(
-							'Submit',
+							'Save Checkout Settings',
 							'sa-hosted-checkout-for-woocommerce'
 						),
 					},
@@ -141,6 +152,7 @@ const CheckoutSetting = () => {
 						);
 						return {
 							...formInitialValues,
+							...normalizeManagedPaymentsValues( response ),
 							sahcfwc_stripe_shipping_address_status:
 								response?.sahcfwc_stripe_shipping_address_status,
 							sahcfwc_stripe_terms_condition_status:
@@ -172,6 +184,8 @@ const CheckoutSetting = () => {
 							'sa-hosted-checkout-for-woocommerce'
 						) }
 					</Title>
+					<ManagedPaymentsSettings />
+					<Divider />
 
 					<ProFormSegmented
 						label={ __(

@@ -22,6 +22,8 @@ let passed = 0;
 function setup(html = '<main><a class="checkout-button" href="/checkout/">Checkout</a></main>', options = {}) {
 	const dom = new JSDOM(html, { url: 'https://shop.example/cart/', runScripts: 'outside-only' });
 	const { window } = dom;
+	// Drawer placement uses real geometry; JSDOM fixtures explicitly model a box.
+	for (const drawer of window.document.querySelectorAll('.wc-block-components-drawer, .wc-block-mini-cart__items, .wc-block-components-notices')) drawer.getClientRects = () => [{ width: 300, height: 500 }];
 	const calls = { requests: 0, init: 0, mount: 0, unmount: 0, destroy: 0, navigations: [] };
 	const handlers = {};
 	window.__ = (value) => value;
@@ -183,6 +185,30 @@ async function test(name, action) {
 		assert.equal(env.calls.mount, 1);
 		env.dom.window.close();
 	});
+	const drawerHtml = '<main><div class="woocommerce-notices-wrapper"></div></main><div class="wc-block-components-drawer" role="dialog" aria-modal="true"><div class="wc-block-components-drawer__content"><div class="wc-block-mini-cart__items">Cart items</div><a class="checkout-button wp-block-woocommerce-mini-cart-checkout-button-block" href="/checkout/">Checkout</a></div></div>';
+	for (const replaceTrigger of [false, true]) {
+		await test('Mini-Cart checkout error stays inside open drawer' + (replaceTrigger ? ' after trigger rerender' : ''), async () => {
+			const env = setup(drawerHtml);
+			env.window.fetch = async () => {
+				if (replaceTrigger) env.window.document.querySelector('.checkout-button').remove();
+				return { ok: false, json: async () => ({ status: 'failed', message: 'Offline fixture unavailable' }) };
+			};
+			env.click(); await tick();
+			const notice = env.window.document.querySelector('.sahcfwc-checkout-error');
+			assert.ok(notice.closest('.wc-block-components-drawer__content'));
+			assert.ok(notice.closest('.wc-block-mini-cart__items'));
+			assert.equal(env.window.document.activeElement, notice);
+			assert.equal(env.window.document.querySelector('main .sahcfwc-checkout-error'), null);
+			env.dom.window.close();
+		});
+	}
+	for (const hidden of ['aria-hidden="true"', 'style="display:none"', 'style="visibility:hidden"']) await test('closed Mini-Cart does not receive classic cart errors: ' + hidden, async () => {
+		const env = setup('<main><div class="woocommerce-notices-wrapper"></div><a class="checkout-button" href="/checkout/">Checkout</a></main><div class="wc-block-components-drawer" role="dialog" aria-modal="true" ' + hidden + '></div>');
+		env.window.fetch = async () => { throw Error('Offline fixture unavailable'); };
+		env.click(); await tick();
+		assert.ok(env.window.document.querySelector('main > .sahcfwc-checkout-error'));
+		env.dom.window.close();
+	});
 	await test('order page retrieves existing session and mounts inline', async () => {
 		const env = setup('<div class="sahcfwc-embedded-checkout" data-checkout-mode="embedded_page" data-order-id="1" data-order-key="wc_order_fixture" data-security="nonce" data-ajax-url="/wp-admin/admin-ajax.php"><div class="sahcfwc-embedded-status"></div><div class="sahcfwc-embedded-mount"></div></div>');
 		await tick();
@@ -214,6 +240,88 @@ async function test(name, action) {
 			env.dom.window.close();
 		});
 	}
+	await test('confirmed Interactivity Mini-Cart removal invalidates an in-flight checkout', async () => {
+		const env = setup(drawerHtml); env.click();
+		env.window.dispatchEvent(new env.window.CustomEvent('wc-blocks_store_sync_required', { detail: { type: 'from_iAPI', quantityChanges: { cartItemsPendingDelete: ['fixture-key'] } } }));
+		await tick(); assert.equal(env.calls.init, 0); assert.equal(env.calls.requests, 1);
+		assert.match(env.window.document.querySelector('.wc-block-components-drawer .sahcfwc-checkout-error').textContent, /cart changed/);
+		env.dom.window.close();
+	});
+	await test('confirmed Interactivity Mini-Cart removal closes stale popup without creating sessions', async () => {
+		const env = setup(); env.click(); await tick();
+		env.window.dispatchEvent(new env.window.CustomEvent('wc-blocks_store_sync_required', { detail: { type: 'from_iAPI', quantityChanges: { cartItemsPendingDelete: ['fixture-key'] } } }));
+		assert.equal(env.window.document.querySelector('dialog').open, false); assert.equal(env.calls.destroy, 1); assert.equal(env.calls.requests, 1);
+		env.dom.window.close();
+	});
+	await test('unrelated or malformed store sync events do not invalidate checkout', async () => {
+		const env = setup(); env.click();
+		for (const detail of [null, { type: 'from_@wordpress/data', quantityChanges: { cartItemsPendingDelete: ['fixture-key'] } }, { type: 'from_iAPI', quantityChanges: { cartItemsPendingDelete: [] } }, { type: 'from_iAPI', quantityChanges: { cartItemsPendingDelete: 'fixture-key' } }, { type: 'from_iAPI', quantityChanges: { cartItemsPendingDelete: [null, 1, ''] } }, { type: 'from_iAPI', quantityChanges: { cartItemsPendingQuantity: ['fixture-key'] } }]) {
+			env.window.dispatchEvent(new env.window.CustomEvent('wc-blocks_store_sync_required', { detail }));
+		}
+		await tick(); assert.equal(env.calls.mount, 1); assert.equal(env.calls.requests, 1);
+		env.dom.window.close();
+	});
+	const interactiveHtml = drawerHtml.replace('<a class="checkout-button', '<div data-wp-interactive="woocommerce/mini-cart-products-table-block"><button id="plus" data-wp-on--click="actions.incrementQuantity">Plus</button><button id="minus" data-wp-on--click="actions.decrementQuantity">Minus</button><button id="remove" data-wp-on--click="actions.removeItemFromCart">Remove</button><input id="quantity" data-wp-on--change="actions.changeQuantity" type="number" value="1"></div><a class="checkout-button');
+	const settle = (env, changes = { cartItemsPendingQuantity: ['fixture-key'] }, type = 'from_iAPI') => env.window.dispatchEvent(new env.window.CustomEvent('wc-blocks_store_sync_required', { detail: { type, quantityChanges: changes } }));
+	const added = env => env.window.document.body.dispatchEvent(new env.window.CustomEvent('wc-blocks_added_to_cart', { bubbles: true, detail: { preserveCartData: true } }));
+	for (const id of ['plus', 'minus', 'remove', 'quantity']) await test('recognized Mini-Cart ' + id + ' blocks checkout until confirmed settlement', async () => {
+		const env = setup(interactiveHtml); const control = env.window.document.getElementById(id);
+		if (id === 'quantity') control.dispatchEvent(new env.window.Event('change', { bubbles: true })); else control.click();
+		env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		assert.ok(env.window.document.querySelector('.wc-block-components-drawer .sahcfwc-checkout-reload'));
+		settle(env, { cartItemsPendingQuantity: ['fixture-key'] }, 'from_@wordpress/data'); env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		settle(env, {}); env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		settle(env, id === 'remove' ? { cartItemsPendingDelete: ['fixture-key'] } : { cartItemsPendingQuantity: ['fixture-key'] });
+		env.click(); await tick(); assert.equal(env.calls.requests, 1); assert.equal(env.calls.mount, 1); env.dom.window.close();
+	});
+	await test('rapid repeated Mini-Cart actions stay blocked until their settled cycle', async () => {
+		const env = setup(interactiveHtml);
+		for (const id of ['plus', 'plus', 'minus', 'remove']) env.window.document.getElementById(id).click();
+		env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		settle(env, { cartItemsPendingQuantity: ['first-key'], cartItemsPendingDelete: ['second-key'] }); env.click(); await tick();
+		assert.equal(env.calls.requests, 1); assert.equal(env.calls.mount, 1); env.dom.window.close();
+	});
+	await test('unconfirmed Mini-Cart failure stays blocked with explicit recovery, not a timer', async () => {
+		const env = setup(interactiveHtml); env.window.document.getElementById('plus').click();
+		await tick(); await tick(); env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		assert.match(env.window.document.querySelector('.sahcfwc-checkout-error').textContent, /reload this page/);
+		assert.equal(env.window.document.querySelector('.sahcfwc-checkout-reload').textContent, 'Reload page'); env.dom.window.close();
+	});
+	await test('old add-cycle settlement cannot clear a new synchronous Mini-Cart mutation', async () => {
+		const env = setup(interactiveHtml); const plus = env.window.document.getElementById('plus'); plus.click();
+		env.window.document.body.addEventListener('wc-blocks_added_to_cart', () => plus.click(), { once: true });
+		added(env); settle(env); env.click(); await tick(); assert.equal(env.calls.requests, 0);
+		// A later cycle starts after the prior dispatch-task marker has expired.
+		added(env); settle(env); env.click(); await tick(); assert.equal(env.calls.requests, 1); assert.equal(env.calls.mount, 1); env.dom.window.close();
+	});
+	await test('removal settlement followed by a new action and duplicate old event stays guarded', async () => {
+		const env = setup(interactiveHtml); env.window.document.getElementById('remove').click();
+		env.window.addEventListener('wc-blocks_store_sync_required', () => env.window.document.getElementById('plus').click(), { once: true });
+		settle(env, { cartItemsPendingDelete: ['removed-key'] }); settle(env, { cartItemsPendingDelete: ['removed-key'] }); env.click(); await tick();
+		assert.equal(env.calls.requests, 0); settle(env); env.click(); await tick(); assert.equal(env.calls.requests, 1); env.dom.window.close();
+	});
+	await test('expired unrelated cycle marker cannot poison a future removal-only settlement', async () => {
+		const env = setup(interactiveHtml); added(env); await tick();
+		env.window.document.getElementById('remove').click(); settle(env, { cartItemsPendingDelete: ['fixture-key'] }); env.click(); await tick();
+		assert.equal(env.calls.requests, 1); env.dom.window.close();
+	});
+	await test('disabled readonly and unrelated controls do not activate Mini-Cart pending guard', async () => {
+		const env = setup(interactiveHtml + '<button id="unrelated" data-wp-on--click="actions.incrementQuantity">Other feature</button>');
+		const plus = env.window.document.getElementById('plus'); plus.disabled = true; plus.dispatchEvent(new env.window.MouseEvent('click', { bubbles: true }));
+		const quantity = env.window.document.getElementById('quantity'); quantity.readOnly = true; quantity.dispatchEvent(new env.window.Event('change', { bubbles: true }));
+		env.window.document.getElementById('unrelated').click(); env.click(); await tick(); assert.equal(env.calls.requests, 1); env.dom.window.close();
+	});
+	await test('Mini-Cart mutation invalidates checkout already in flight before settlement', async () => {
+		const env = setup(interactiveHtml); env.click(); env.window.document.getElementById('plus').click(); await tick();
+		assert.equal(env.calls.requests, 1); assert.equal(env.calls.mount, 0); assert.ok(env.window.document.querySelector('.sahcfwc-checkout-reload')); env.dom.window.close();
+	});
+	await test('cart mutation after popup was closed preserves focus on the quantity control', async () => {
+		const env = setup(interactiveHtml); env.click(); await tick();
+		env.window.document.querySelector('.sahcfwc-checkout-close').click();
+		const plus = env.window.document.getElementById('plus'); plus.focus(); plus.click();
+		assert.equal(env.window.document.activeElement, plus);
+		settle(env); assert.equal(env.window.document.activeElement, plus); env.dom.window.close();
+	});
 	await test('WooCommerce-disabled checkout is not intercepted or enabled', async () => {
 		const env = setup('<main><a class="checkout-button wc-block-cart__submit-button" aria-disabled="true">Checkout</a></main>');
 		env.click();
@@ -328,6 +436,27 @@ async function test(name, action) {
 		assert.notEqual(env.window.document.querySelector('main').inert, true);
 		assert.equal(env.window.document.querySelector('main').getAttribute('aria-hidden'), null);
 		assert.equal(env.window.document.querySelector('.sahcfwc-checkout-backdrop').hidden, true);
+		env.dom.window.close();
+	});
+	await test('popup reverse focus skips hidden disabled inert and negative-tabindex candidates', async () => {
+		const env = setup(); env.click(); await tick();
+		const mount = env.window.document.querySelector('.sahcfwc-embedded-mount');
+		mount.innerHTML = '<iframe title="Visible checkout"></iframe><iframe style="display:none"></iframe><iframe style="visibility:hidden"></iframe><button disabled>Disabled</button><div inert><button>Inert</button></div><div aria-hidden="true"><button>Hidden ancestor</button></div><button tabindex="-1">Negative tab</button>';
+		// JSDOM has no layout; real-browser geometry checks are in the companion suite.
+		for (const candidate of env.window.document.querySelectorAll('dialog button, dialog iframe, dialog a')) candidate.getClientRects = () => [{ width: 100, height: 30 }];
+		const close = env.window.document.querySelector('.sahcfwc-checkout-close'); close.focus();
+		close.dispatchEvent(new env.window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+		assert.equal(env.window.document.activeElement, mount.querySelector('iframe'));
+		mount.querySelector('iframe').dispatchEvent(new env.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+		assert.equal(env.window.document.activeElement, close);
+		env.dom.window.close();
+	});
+	await test('popup close preserves pre-existing background accessibility state', async () => {
+		const env = setup('<main><a class="checkout-button" href="/checkout/">Checkout</a></main><aside inert aria-hidden="true">Already hidden</aside>');
+		const aside = env.window.document.querySelector('aside'); aside.inert = true;
+		env.click(); await tick(); env.window.document.querySelector('.sahcfwc-checkout-close').click();
+		assert.equal(aside.inert, true); assert.equal(aside.getAttribute('aria-hidden'), 'true');
+		assert.equal(env.window.document.activeElement, env.window.document.querySelector('.checkout-button'));
 		env.dom.window.close();
 	});
 	await test('late Stripe portal is released from inert background and keeps focus', async () => {

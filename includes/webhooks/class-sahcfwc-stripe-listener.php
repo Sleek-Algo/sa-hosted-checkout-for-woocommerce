@@ -7,6 +7,7 @@
 namespace SAHCFWC\Webhooks;
 
 require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-payment-completion.php';
+require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-setup-health.php';
 
 use SAHCFWC\Classes\SAHCFWC_Payment_Completion as Completion;
 
@@ -46,11 +47,22 @@ class SAHCFWC_Stripe_Listener {
 		}
 		$type = Completion::value( $event, 'type', '' );
 		$object = Completion::value( Completion::value( $event, 'data' ), 'object' );
+		if ( in_array( $type, array( 'refund.created', 'refund.updated', 'refund.failed' ), true ) ) {
+			return $this->process_refund_event( $type, $object, Completion::value( $event, 'livemode' ) );
+		}
 		if ( ! in_array( $type, array( 'checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'payment_intent.succeeded', 'charge.succeeded' ), true ) ) {
 			return new \WP_REST_Response( array( 'received' => true, 'ignored' => true ), 200 );
 		}
 		if ( ! $object || ! Completion::value( $object, 'id' ) ) {
 			return new \WP_REST_Response( array( 'received' => false, 'message' => 'Invalid webhook object.' ), 400 );
+		}
+		// Receipt health is deliberately separate from payment/order processing success.
+		try {
+			if ( 'checkout.session' === Completion::value( $object, 'object' ) ) {
+				\SAHCFWC\Classes\SAHCFWC_Setup_Health::record_verified_webhook( $type, Completion::value( $event, 'livemode' ), $secret );
+			}
+		} catch ( \Throwable $e ) {
+			// Optional diagnostics must never interrupt payment confirmation.
 		}
 		try {
 			$result = $this->process_event( $type, $object, Completion::value( $event, 'livemode' ) );
@@ -63,6 +75,25 @@ class SAHCFWC_Stripe_Listener {
 			// Stripe will retry; never disclose the payload, signature, keys or customer details.
 			return new \WP_REST_Response( array( 'received' => false, 'message' => 'Unable to process the payment event. Please retry.' ), 503 );
 		}
+		return new \WP_REST_Response( array( 'received' => true ), 200 );
+	}
+
+	/** A signed refund is an instruction to verify Stripe state, not proof of success. */
+	private function process_refund_event( $type, $object, $livemode ) {
+		if ( 'refund' !== Completion::value( $object, 'object' ) || ! is_string( Completion::value( $object, 'id' ) )
+			|| ! Completion::value( $object, 'id' ) || ! is_bool( $livemode ) ) {
+			return new \WP_REST_Response( array( 'received' => false, 'message' => 'Invalid refund event.' ), 400 );
+		}
+		try {
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-refunds.php';
+			$result = \SAHCFWC\Classes\SAHCFWC_Refunds::handle_event( $type, $object, $livemode );
+			if ( is_wp_error( $result ) ) {
+				return new \WP_REST_Response( array( 'received' => false, 'message' => 'Unable to verify the refund event. Please retry.' ), 503 );
+			}
+		} catch ( \Throwable $e ) {
+			return new \WP_REST_Response( array( 'received' => false, 'message' => 'Unable to process the refund event. Please retry.' ), 503 );
+		}
+		// Refund delivery must not establish Checkout payment-delivery health evidence.
 		return new \WP_REST_Response( array( 'received' => true ), 200 );
 	}
 
@@ -93,7 +124,10 @@ class SAHCFWC_Stripe_Listener {
 			$event_key = (string) Completion::value( $metadata, 'sahcfwc_order_key', '' );
 			$event_order = (string) Completion::value( $metadata, 'sahcfwc_order_id', '' );
 			$new_snapshot = '' !== $order->get_meta( 'sahcfwc_checkout_expected_amount', true );
-			if ( ! $intent_id || $intent_id !== $session_intent || ! $event_key || ! hash_equals( $order->get_order_key(), $event_key ) || ( $new_snapshot && (string) $order->get_id() !== $event_order ) ) {
+			$managed = \SAHCFWC\Classes\SAHCFWC_Managed_Payments_Completion::is_managed( $order );
+			$binding_matches = $managed ? \SAHCFWC\Classes\SAHCFWC_Managed_Payments_Completion::metadata_matches( $order, $metadata )
+				: ( $event_key && hash_equals( $order->get_order_key(), $event_key ) && ( ! $new_snapshot || (string) $order->get_id() === $event_order ) );
+			if ( ! $intent_id || $intent_id !== $session_intent || ! $binding_matches ) {
 				return Completion::error( 'sahcfwc_intent_mismatch', __( 'The payment does not match the order.', 'sa-hosted-checkout-for-woocommerce' ) );
 			}
 		}

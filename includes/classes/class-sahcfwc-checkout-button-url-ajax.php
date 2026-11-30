@@ -346,6 +346,7 @@ if ( ! class_exists( ' \SAHCFWC\Classes\SAHCFWC_Checkout_Button_Url_Ajax' ) ) {
 				$this->sahcfwc_stripe_client = new \SAHCFWC\Libraries\Stripe\StripeClient( $this->sahcfwc_stripe_secret );
 			}
 			try {
+				SAHCFWC_Managed_Payments_Guard::assert_cart_can_start( $cart );
 				$order = $this->sahcfwc_get_cart_order_snapshot( $cart );
 			} catch ( \Exception $error ) {
 				return array( 'stripe_checkout_session_url' => '', 'status' => 'failed', 'message' => $error->getMessage() );
@@ -408,6 +409,9 @@ if ( ! class_exists( ' \SAHCFWC\Classes\SAHCFWC_Checkout_Button_Url_Ajax' ) ) {
 					$checkout_session = $this->sahcfwc_create_order_checkout_session( $order, $checkoutarray );
 				}
 				return SAHCFWC_Checkout_Experience::response_for_session( $order, $checkout_session );
+			} catch ( SAHCFWC_Managed_Payments_Exception $e ) {
+				$error = $e->getMessage();
+				$url   = 'javascript:;';
 			} catch ( \SAHCFWC\Libraries\Stripe\Exception\ApiErrorException $e ) {
 				$error = esc_html__( 'Unable to start Stripe Checkout. Please try again or contact the store.', 'sa-hosted-checkout-for-woocommerce' );
 				$url   = 'javascript:;';

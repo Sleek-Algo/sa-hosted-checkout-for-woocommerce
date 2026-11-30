@@ -71,12 +71,37 @@ function setCartBusy( busy ) {
 	} );
 }
 
-function showCartError( message ) {
+function showCartError( message, trigger, offerReload = false ) {
 	document.querySelectorAll( '.sahcfwc-checkout-error' ).forEach( ( notice ) => notice.remove() );
 	const notice = makeElement( 'div', 'woocommerce-error sahcfwc-checkout-error', safeMessage( message ) );
+	if ( offerReload ) {
+		const reload = makeElement( 'button', 'button sahcfwc-checkout-reload', __( 'Reload page', 'sa-hosted-checkout-for-woocommerce' ) );
+		reload.type = 'button';
+		reload.addEventListener( 'click', () => window.location.reload() );
+		notice.append( document.createTextNode( ' ' ), reload );
+	}
 	notice.setAttribute( 'role', 'alert' );
 	notice.tabIndex = -1;
-	const target = document.querySelector( '.woocommerce-notices-wrapper, main, .content-area, .site-main' ) || document.body;
+	// Mini-Cart errors belong inside its open drawer, not behind the overlay.
+	const drawerSelector = '.wc-block-components-drawer[role="dialog"][aria-modal="true"]';
+	const visibleDrawer = ( element ) => {
+		if ( ! element || element.closest( '[hidden], [inert], [aria-hidden="true"]' ) || ! element.getClientRects().length ) { return false; }
+		const style = window.getComputedStyle( element );
+		return style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse';
+	};
+	let drawer = trigger && trigger.isConnected ? trigger.closest( drawerSelector ) : null;
+	if ( ! visibleDrawer( drawer ) ) {
+		drawer = Array.from( document.querySelectorAll( drawerSelector ) ).find( visibleDrawer );
+	}
+	// The drawer shell/template is already viewport-height. Inserting a sibling
+	// above it pushes the footer off-screen; use its existing scrolling items.
+	const drawerTarget = drawer && (
+		Array.from( drawer.querySelectorAll( '.wc-block-mini-cart__items, .wp-block-woocommerce-mini-cart-items-block' ) ).find( visibleDrawer ) ||
+		Array.from( drawer.querySelectorAll( '.wc-block-components-notices' ) ).find( visibleDrawer ) ||
+		drawer.querySelector( '.wc-block-components-drawer__content' ) || drawer
+	);
+	const target = drawerTarget ||
+		document.querySelector( '.woocommerce-notices-wrapper, main, .content-area, .site-main' ) || document.body;
 	target.prepend( notice );
 	notice.focus();
 }
@@ -266,6 +291,7 @@ function createPopup() {
 	}
 
 	function close() {
+		const wasOpen = opened;
 		opened = false;
 		view.hide();
 		if ( backgroundObserver ) {
@@ -287,7 +313,7 @@ function createPopup() {
 			}
 		} );
 		fallbackSiblings = [];
-		if ( lastFocus && lastFocus.isConnected ) {
+		if ( wasOpen && lastFocus && lastFocus.isConnected ) {
 			lastFocus.focus();
 		}
 	}
@@ -305,10 +331,17 @@ function createPopup() {
 			close();
 		}
 		if ( event.key === 'Tab' ) {
-			const focusable = Array.from( dialog.querySelectorAll( 'button, a[href], iframe, [tabindex="0"]' ) ).filter( ( element ) => ! element.hidden );
+			const focusable = Array.from( dialog.querySelectorAll( 'button, a[href], iframe, [tabindex="0"]' ) ).filter( ( element ) => {
+				if ( element.tabIndex < 0 || element.matches( ':disabled' ) ||
+					element.closest( '[hidden], [inert], [aria-hidden="true"]' ) || ! element.getClientRects().length ) {
+					return false;
+				}
+				const style = window.getComputedStyle( element );
+				return style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse';
+			} );
 			const first = focusable[ 0 ];
 			const last = focusable[ focusable.length - 1 ];
-			if ( ( event.shiftKey && document.activeElement === first ) || ( ! event.shiftKey && document.activeElement === last ) ) {
+			if ( first && last && ( ( event.shiftKey && document.activeElement === first ) || ( ! event.shiftKey && document.activeElement === last ) ) ) {
 				event.preventDefault();
 				( event.shiftKey ? last : first ).focus();
 			}
@@ -356,6 +389,9 @@ function createPopup() {
 
 async function handleCheckout( data, trigger ) {
 	const mode = data.checkout_mode || 'hosted';
+	if ( ! [ 'hosted', 'embedded_page', 'embedded_popup' ].includes( mode ) ) {
+		throw new Error( genericError() );
+	}
 	if ( mode === 'embedded_popup' && data.client_secret && config.checkout_mode === 'embedded_popup' ) {
 		popup = popup || createPopup();
 		await popup.open( data, trigger );
@@ -385,8 +421,42 @@ function initCart() {
 	if ( ! config.ajax || ! config.wc_checkout_url ) {
 		return;
 	}
-	const popupCheckout = config.checkout_mode === 'embedded_popup';
-	document.addEventListener( 'click', async ( event ) => {
+	let interactivityPending = false;
+	let interactivityRevision = 0;
+	let settlementCycle = null;
+	// Woo 11.1's Interactivity Mini-Cart has no public pending store selector.
+	// Recognize its rendered actions only; never patch fetch or access its locked
+	// store. Unconfirmed/failed mutations remain blocked until a confirmed cycle
+	// settles or the customer explicitly reloads the page.
+	function miniCartMutation( event ) {
+		if ( event.defaultPrevented || ! ( event.target instanceof Element ) ) { return; }
+		const attribute = event.type === 'change' ? 'data-wp-on--change' : 'data-wp-on--click';
+		const control = event.target.closest( '[' + attribute + ']' );
+		const actions = event.type === 'change' ? [ 'actions.changeQuantity' ] :
+			[ 'actions.incrementQuantity', 'actions.decrementQuantity', 'actions.removeItemFromCart' ];
+		if ( ! control || ! actions.includes( control.getAttribute( attribute ) ) ||
+			! control.closest( '[data-wp-interactive="woocommerce/mini-cart-products-table-block"]' ) ||
+			control.matches( ':disabled' ) || control.readOnly || control.getAttribute( 'aria-disabled' ) === 'true' ||
+			control.closest( '[hidden], [inert], [aria-hidden="true"]' ) ) { return; }
+		interactivityPending = true;
+		interactivityRevision++;
+		cartChanged();
+	}
+	document.addEventListener( 'click', miniCartMutation, true );
+	document.addEventListener( 'change', miniCartMutation, true );
+	function markSettlementCycle() {
+		const marker = { revision: interactivityRevision };
+		settlementCycle = marker;
+		// This marker describes only the synchronous dispatch task, not a timer
+		// that clears pending work. A later genuine cycle gets a fresh marker.
+		Promise.resolve().then( () => { if ( settlementCycle === marker ) { settlementCycle = null; } } );
+	}
+	window.addEventListener( 'wc-blocks_added_to_cart', ( event ) => {
+		// The queue emits this before its settlement event. A handler may start
+		// another mutation between them; the old cycle must not clear that work.
+		if ( event.detail && event.detail.preserveCartData === true ) { markSettlementCycle(); }
+	}, true );
+	async function checkoutClick( event ) {
 		if ( event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
 			! ( event.target instanceof Element ) ) {
 			return;
@@ -395,11 +465,15 @@ function initCart() {
 		if ( ! trigger ) {
 			return;
 		}
+		// Only Blocks' navigation buttons need capture. Classic links keep their
+		// target/bubbling validation handlers, including when a popup is selected.
+		const early = trigger.matches( '.wc-block-cart__submit-button, .wp-block-woocommerce-mini-cart-checkout-button-block' );
+		if ( early !== ( event.eventPhase === Event.CAPTURING_PHASE ) ) { return; }
 		if ( trigger.getAttribute( 'aria-disabled' ) === 'true' || trigger.hasAttribute( 'disabled' ) || trigger.classList.contains( 'disabled' ) ) {
 			return;
 		}
 		event.preventDefault();
-		if ( popupCheckout ) {
+		if ( early ) {
 			// A popup does not navigate or fire pageshow. Intercept owned links
 			// before Woo Blocks starts its navigation-only loading state.
 			event.stopPropagation();
@@ -411,6 +485,9 @@ function initCart() {
 		setCartBusy( true );
 		document.querySelectorAll( '.sahcfwc-checkout-error' ).forEach( ( notice ) => notice.remove() );
 		try {
+			if ( interactivityPending ) {
+				throw new Error( __( 'Allow your cart update to finish, then try checkout again. If it does not finish, reload this page.', 'sa-hosted-checkout-for-woocommerce' ) );
+			}
 			const before = blockCartState( trigger );
 			if ( before && before.pending ) {
 				throw new Error( __( 'Your cart is updating. Please wait and try again.', 'sa-hosted-checkout-for-woocommerce' ) );
@@ -426,12 +503,14 @@ function initCart() {
 			}
 			await handleCheckout( data, trigger );
 		} catch ( error ) {
-			showCartError( error.message );
+			showCartError( error.message, trigger, interactivityPending );
 		} finally {
 			cartRequest = null;
 			setCartBusy( false );
 		}
-	}, popupCheckout );
+	}
+	document.addEventListener( 'click', checkoutClick, true );
+	document.addEventListener( 'click', checkoutClick, false );
 	// Cart refreshes must never create payment sessions automatically.
 	function cartChanged() {
 		cartRevision++;
@@ -445,6 +524,22 @@ function initCart() {
 	}
 	document.body.addEventListener( 'wc-blocks_added_to_cart', cartChanged );
 	document.body.addEventListener( 'wc-blocks_removed_from_cart', cartChanged );
+	// Installed Woo 11.1 commits/rolls back all queued batches before emitting
+	// this event; failed-only cycles emit nothing. This version-specific bridge
+	// is regression-tested and does not cover arbitrary extension cart mutations.
+	window.addEventListener( 'wc-blocks_store_sync_required', ( event ) => {
+		const detail = event.detail;
+		const changes = detail && detail.quantityChanges;
+		if ( ! detail || detail.type !== 'from_iAPI' || ! changes ) { return; }
+		const hasKeys = ( keys ) => Array.isArray( keys ) && keys.some( ( key ) => typeof key === 'string' && key.length > 0 );
+		const removed = hasKeys( changes.cartItemsPendingDelete );
+		const confirmed = removed || hasKeys( changes.cartItemsPendingQuantity ) ||
+			( Array.isArray( changes.productsPendingAdd ) && changes.productsPendingAdd.some( ( id ) => Number.isInteger( id ) && id > 0 ) );
+		if ( ! confirmed ) { return; }
+		if ( ! settlementCycle ) { markSettlementCycle(); }
+		if ( settlementCycle.revision === interactivityRevision ) { interactivityPending = false; }
+		if ( removed ) { cartChanged(); }
+	}, true );
 }
 
 function blockCartState( trigger ) {

@@ -270,9 +270,9 @@ if ( ! class_exists( '\SAHCFWC\Classes\SAHCFWC_Payment_Gateway' ) ) {
 				$this->form_fields = array(
 					'enabled'      => array(
 						'title'       => esc_html__( 'Enable/Disable', 'sa-hosted-checkout-for-woocommerce' ),
-						'label'       => esc_html__( 'Enable Stripe Checkout', 'sa-hosted-checkout-for-woocommerce' ),
+						'label'       => esc_html__( 'Enable the WooCommerce Stripe Checkout payment method', 'sa-hosted-checkout-for-woocommerce' ),
 						'type'        => 'checkbox',
-						'description' => '',
+						'description' => esc_html__( 'Controls this payment method on WooCommerce checkout and existing-order payment pages. The main Stripe Checkout switch in the plugin settings must also be enabled. Direct cart-to-Stripe checkout uses the main switch independently.', 'sa-hosted-checkout-for-woocommerce' ),
 						'default'     => 'no',
 					),
 					'title'        => array(
@@ -488,6 +488,9 @@ if ( ! class_exists( '\SAHCFWC\Classes\SAHCFWC_Payment_Gateway' ) ) {
 					if ( class_exists( '\SAHCFWC\Libraries\Stripe\Checkout\Session' ) ) {
 						try {
 							$checkout_session = $this->sahcfwc_create_order_checkout_session( $order, $checkoutarray );
+						} catch ( SAHCFWC_Managed_Payments_Exception $error ) {
+							wc_add_notice( $error->getMessage(), 'error' );
+							return array( 'result' => 'failure' );
 						} catch ( \Exception $error ) {
 							wc_add_notice( __( 'Unable to start Stripe Checkout. Please try again or contact the store.', 'sa-hosted-checkout-for-woocommerce' ), 'error' );
 							return array( 'result' => 'failure' );

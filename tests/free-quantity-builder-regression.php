@@ -8,6 +8,13 @@ require_once SAHCFWC_DIR . '/includes/classes/class-sahcfwc-payment-completion.p
 use SAHCFWC\Classes\SAHCFWC_Payment_Completion as SQB_Completion;
 use SAHCFWC\Libraries\Stripe\ApiRequestor;
 use SAHCFWC\Libraries\Stripe\StripeClient;
+$sqb_requested_storage = getenv( 'SAHCFWC_TEST_STORAGE' );
+if ( in_array( $sqb_requested_storage, array( 'cpt', 'hpos' ), true ) ) {
+	add_filter( 'pre_option_woocommerce_custom_orders_table_enabled', function () use ( $sqb_requested_storage ) { return 'hpos' === $sqb_requested_storage ? 'yes' : 'no'; }, PHP_INT_MAX );
+	add_filter( 'pre_option_woocommerce_custom_orders_table_data_sync_enabled', function () { return 'no'; }, PHP_INT_MAX );
+}
+$sqb_active_storage = \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ? 'hpos' : 'cpt';
+if ( $sqb_requested_storage && $sqb_requested_storage !== $sqb_active_storage ) { throw new RuntimeException( 'Requested order storage was not selected.' ); }
 global $wpdb, $sqb_ids, $sqb_options, $sqb_base, $sqb_http, $sqb_results;
 add_filter( 'pre_http_request', function () { return new WP_Error( 'sqb_offline', 'Offline regression.' ); }, PHP_INT_MAX );
 add_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
@@ -15,14 +22,15 @@ add_filter( 'pre_wp_mail', '__return_true', PHP_INT_MAX );
 class SQB_Builder {
 	use SAHCFWC\Traits\SAHCFWC_Order_Totals;
 	use SAHCFWC\Traits\SAHCFWC_Helpers;
-	public $sahcfwc_stripe_secret = 'sk_test_offline_quantity_fixture';
+	public $sahcfwc_stripe_secret;
+	public function __construct() { $this->sahcfwc_stripe_secret = implode( '_', array( 'sk', 'test', 'offlineQuantityFixture' ) ); }
 	public function create( $order ) {
 		return $this->sahcfwc_create_order_checkout_session( $order, array( 'mode' => 'payment', 'success_url' => home_url(), 'cancel_url' => home_url() ) );
 	}
 }
 class SQB_HTTP implements SAHCFWC\Libraries\Stripe\HttpClient\ClientInterface {
 	public $sessions = array(); public $lines = array(); public $coupons = array(); public $cache = array(); public $requests = array();
-	public $lose_response = false;
+	public $lose_response = false; public $lose_request = false;
 	public function request( $method, $url, $headers, $params, $has_file, $api_mode = 'v1', $max_network_retries = null ) {
 		$method = strtolower( $method ); $path = wp_parse_url( $url, PHP_URL_PATH ); $key = '';
 		foreach ( $headers as $name => $value ) {
@@ -37,6 +45,9 @@ class SQB_HTTP implements SAHCFWC\Libraries\Stripe\HttpClient\ClientInterface {
 			$id = 'coupon_qb_' . ( count( $this->coupons ) + 1 ); $data = array_merge( array( 'id' => $id, 'object' => 'coupon' ), $params );
 			$this->coupons[ $id ] = $data; $this->cache[ $path . $key ] = array( 'id' => $id, 'params' => $params );
 		} elseif ( 'post' === $method && '/v1/checkout/sessions' === $path ) {
+			// A transport failure before Stripe received anything is indistinguishable
+			// locally from a lost response until an idempotent retry settles it.
+			if ( $this->lose_request ) { $this->lose_request = false; throw SAHCFWC\Libraries\Stripe\Exception\ApiConnectionException::factory( 'Simulated lost request.' ); }
 			if ( $params['expires_at'] < time() + 1800 ) {
 				throw SAHCFWC\Libraries\Stripe\Exception\InvalidRequestException::factory( 'Expired request.', 400, null, array(), array(), null, 'expires_at' );
 			}
@@ -99,10 +110,32 @@ function sqb_case( $name, $callback ) {
 	try { $callback(); $sqb_results[ $name ] = array( 'pass' => true ); }
 	catch ( Throwable $e ) { $sqb_results[ $name ] = array( 'pass' => false, 'error' => $e->getMessage() ); }
 }
+function sqb_mp_fixture() {
+	list( $order, $product ) = sqb_fixture( 0, false, 1, 10 );
+	$product->set_virtual( true );
+	$product->update_meta_data( '_sahcfwc_mp_mode', 'enabled' );
+	$product->update_meta_data( '_sahcfwc_mp_tax_code', 'txcd_10103001' );
+	$product->update_meta_data( '_sahcfwc_mp_eligibility_attested', 'yes' );
+	$product->save();
+	foreach ( $order->get_items( array( 'fee', 'shipping' ) ) as $item ) { $order->remove_item( $item->get_id() ); }
+	$order->calculate_totals( false ); $order->save();
+	return array( $order, $product );
+}
+function sqb_enable_mp() {
+	global $sqb_options;
+	$sqb_options['sahcfwc_managed_payments_enabled'] = 'yes';
+	$sqb_options['sahcfwc_managed_payments_merchant_attested'] = 'yes';
+}
+function sqb_session_posts() {
+	global $sqb_http;
+	return array_values( array_filter( $sqb_http->requests, function ( $request ) { return 'post' === $request['method'] && '/v1/checkout/sessions' === $request['path']; } ) );
+}
 $sqb_options = $sqb_base = array( 'sahcfwc_stripe_adjustment_quantity' => 'yes', 'sahcfwc_stripe_quantity_maximum' => 10,
 	'sahcfwc_stripe_payment_method_status' => 'automatic', 'sahcfwc_stripe_locale_status' => 'default',
-	'sahcfwc_api_key_type' => 'standard', 'sahcfwc_stripe_test_secret_key' => 'sk_test_offline_quantity_fixture',
-	'sahcfwc_stripe_webhook_key' => 'whsec_offline_quantity_fixture', 'woocommerce_manage_stock' => 'yes', 'woocommerce_calc_taxes' => 'no' );
+	'sahcfwc_api_key_type' => 'standard', 'sahcfwc_stripe_test_secret_key' => implode( '_', array( 'sk', 'test', 'offlineQuantityFixture' ) ),
+	'sahcfwc_stripe_webhook_key' => 'whsec_offline_quantity_fixture', 'woocommerce_manage_stock' => 'yes', 'woocommerce_calc_taxes' => 'no',
+	'sahcfwc_managed_payments_enabled' => 'no', 'sahcfwc_managed_payments_merchant_attested' => 'no',
+	'sahcfwc_managed_payments_mixed_policy' => 'block', 'sahcfwc_managed_payments_standard_fallback_opt_in' => 'no' );
 $sqb_filters = array(); foreach ( $sqb_options as $name => $value ) { $sqb_filters[ $name ] = function () use ( $name ) { global $sqb_options; return $sqb_options[ $name ]; }; add_filter( 'pre_option_' . $name, $sqb_filters[ $name ], PHP_INT_MAX ); }
 $sqb_results = array(); $sqb_ids = array( 'products' => array(), 'orders' => array() ); $sqb_transaction = false; $sqb_builder = new SQB_Builder();
 $sqb_warnings = array(); set_error_handler( function ( $severity, $message ) use ( &$sqb_warnings ) { if ( error_reporting() & $severity ) { $sqb_warnings[] = $message; } return false; } );
@@ -110,6 +143,59 @@ register_shutdown_function( function () use ( &$sqb_transaction, $wpdb ) { if ( 
 try {
 	foreach ( $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A ) as $table ) { if ( 0 === strpos( $table['Name'], $wpdb->prefix ) && in_array( $table['Engine'], array( 'MyISAM', 'MEMORY' ), true ) ) { throw new RuntimeException( 'InnoDB-only test database required.' ); } }
 	$wpdb->query( 'START TRANSACTION' ); $sqb_transaction = true;
+	sqb_case( 'managed_payments_default_off_preserves_standard_payload', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order ) = sqb_mp_fixture();
+		$session = $sqb_builder->create( $order ); $params = $sqb_http->payload();
+		sqb_assert( 1000 === $session->amount_total && 1000 === $params['line_items'][0]['price_data']['unit_amount'], 'Default-off standard total changed.' );
+		sqb_assert( ! isset( $params['managed_payments'] ) && ! isset( $params['automatic_tax'] ) && ! isset( $params['line_items'][0]['price_data']['product_data']['tax_code'] ), 'MP settings leaked into ordinary Checkout.' );
+		sqb_assert( 1 === count( $sqb_http->sessions ) && 1 === count( sqb_session_posts() ), 'Default-off behavior created an extra request.' );
+	} );
+	sqb_case( 'managed_payments_enable_preserves_existing_standard_session', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order ) = sqb_mp_fixture();
+		$first = $sqb_builder->create( $order ); sqb_enable_mp();
+		$recovered = $sqb_builder->create( wc_get_order( $order->get_id() ) );
+		sqb_assert( $first->id === $recovered->id && 1000 === $recovered->amount_total, 'MP enable replaced a payable ordinary Session.' );
+		sqb_assert( 1 === count( $sqb_http->sessions ) && 1 === count( sqb_session_posts() ), 'Existing-Session recovery created a second payment.' );
+		sqb_assert( 10.0 === (float) wc_get_order( $order->get_id() )->get_total(), 'Existing-Session recovery mutated the saved total.' );
+	} );
+	sqb_case( 'managed_payments_enable_replays_uncertain_standard_request', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order ) = sqb_mp_fixture(); $sqb_http->lose_response = true;
+		$lost = false; try { $sqb_builder->create( $order ); } catch ( SAHCFWC\Libraries\Stripe\Exception\ApiConnectionException $error ) { $lost = true; }
+		sqb_assert( $lost && 1 === count( $sqb_http->sessions ) && ! wc_get_order( $order->get_id() )->get_meta( 'sahcfwc_stripe_checkout_session_id' ), 'Lost-response setup did not produce the intended uncertainty.' );
+		sqb_enable_mp(); $recovered = $sqb_builder->create( wc_get_order( $order->get_id() ) ); $posts = sqb_session_posts();
+		sqb_assert( 1 === count( $sqb_http->sessions ) && 2 === count( $posts ) && $posts[0]['key'] === $posts[1]['key'] && $posts[0]['params'] === $posts[1]['params'], 'MP enable changed the immutable ordinary retry.' );
+		sqb_assert( 1000 === $recovered->amount_total && 'cs_test_qb_1' === $recovered->id, 'Lost-response recovery returned a different payment.' );
+	} );
+	sqb_case( 'managed_payments_enable_rechecks_confirmed_expired_session', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order, $product ) = sqb_mp_fixture();
+		$first = $sqb_builder->create( $order ); $sqb_http->sessions[ $first->id ]['status'] = 'expired';
+		$product->update_meta_data( '_sahcfwc_mp_mode', 'disabled' ); $product->save(); sqb_enable_mp(); $blocked = false;
+		try { $sqb_builder->create( wc_get_order( $order->get_id() ) ); } catch ( SAHCFWC\Classes\SAHCFWC_Managed_Payments_Exception $error ) { $blocked = false !== strpos( $error->getMessage(), 'contains items or charges' ); }
+		sqb_assert( $blocked && 1 === count( $sqb_http->sessions ) && 1 === count( sqb_session_posts() ), 'Confirmed expired Session bypassed current MP policy.' );
+		$stored = wc_get_order( $order->get_id() );
+		sqb_assert( ! $stored->get_meta( 'sahcfwc_checkout_payload_hash' ) && ! $stored->get_meta( 'sahcfwc_stripe_checkout_session_id' ), 'Terminal Session incorrectly retained the recovery exemption.' );
+	} );
+	sqb_case( 'managed_payments_enable_rechecks_expiry_rejected_uncertain_request', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order, $product ) = sqb_mp_fixture(); $sqb_http->lose_request = true;
+		$lost = false; try { $sqb_builder->create( $order ); } catch ( SAHCFWC\Libraries\Stripe\Exception\ApiConnectionException $error ) { $lost = true; }
+		$stored = wc_get_order( $order->get_id() );
+		sqb_assert( $lost && $stored->get_meta( 'sahcfwc_checkout_payload_hash' ) && ! $stored->get_meta( 'sahcfwc_stripe_checkout_session_id' ) && ! $sqb_http->sessions, 'Lost-request setup failed.' );
+		// Advance the saved request's age without sleeping. The fingerprint excludes
+		// expires_at, and this uncached request will be definitively rejected by Stripe.
+		$stored->update_meta_data( 'sahcfwc_checkout_expires_at', time() - 60 ); $stored->save();
+		$product->update_meta_data( '_sahcfwc_mp_mode', 'disabled' ); $product->save(); sqb_enable_mp(); $blocked = false;
+		try { $sqb_builder->create( wc_get_order( $order->get_id() ) ); } catch ( SAHCFWC\Classes\SAHCFWC_Managed_Payments_Exception $error ) { $blocked = false !== strpos( $error->getMessage(), 'contains items or charges' ); }
+		sqb_assert( $blocked && ! $sqb_http->sessions && 2 === count( sqb_session_posts() ), 'Expiry rejection created a fresh ordinary payment instead of rechecking MP policy.' );
+		$stored = wc_get_order( $order->get_id() );
+		sqb_assert( ! $stored->get_meta( 'sahcfwc_checkout_payload_hash' ) && 0 === (int) $stored->get_meta( 'sahcfwc_checkout_expires_at' ), 'Rejected uncertainty retained its recovery exemption.' );
+	} );
+	sqb_case( 'managed_payments_without_webhook_stops_before_sdk_request', function () use ( $sqb_builder ) {
+		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order ) = sqb_mp_fixture(); sqb_enable_mp(); $blocked = false;
+		$sqb_options['sahcfwc_stripe_webhook_key'] = '';
+		try { $sqb_builder->create( $order ); } catch ( SAHCFWC\Classes\SAHCFWC_Managed_Payments_Exception $error ) { $blocked = false !== strpos( $error->getMessage(), 'configured Stripe webhook' ); }
+		sqb_assert( $blocked && ! $sqb_http->requests && ! $sqb_http->sessions && ! $sqb_http->coupons, 'Fresh MP order reached the Stripe transport.' );
+		sqb_assert( ! wc_get_order( $order->get_id() )->get_meta( 'sahcfwc_checkout_payload_hash' ), 'Blocked fresh order acquired an uncertain payment identity.' );
+	} );
 	sqb_case( 'disabled_preserves_previous_net_price_payload', function () use ( $sqb_builder ) {
 		global $sqb_options, $sqb_http; $sqb_options['sahcfwc_stripe_adjustment_quantity'] = 'no'; list( $order ) = sqb_fixture(); $sqb_builder->create( $order ); $p = $sqb_http->payload();
 		sqb_assert( 800 === $p['line_items'][0]['price_data']['unit_amount'] && empty( $p['line_items'][0]['adjustable_quantity'] ) && empty( $p['discounts'] ), 'Disabled checkout behavior changed.' );
@@ -178,5 +264,5 @@ foreach ( $sqb_ids['orders'] as $id ) { $remaining += (int) $wpdb->get_var( $wpd
 $sqb_results['fixture_rollback'] = array( 'pass' => 0 === $remaining, 'remaining_rows' => $remaining );
 $sqb_results['no_php_warnings'] = array( 'pass' => ! $sqb_warnings, 'warnings' => $sqb_warnings );
 $pass = ! in_array( false, array_column( $sqb_results, 'pass' ), true );
-echo wp_json_encode( array( 'suite' => 'free-quantity-builder', 'pass' => $pass, 'total' => count( $sqb_results ), 'results' => $sqb_results ), JSON_PRETTY_PRINT ) . PHP_EOL;
+echo wp_json_encode( array( 'suite' => 'free-quantity-builder', 'pass' => $pass, 'storage' => $sqb_active_storage, 'total' => count( $sqb_results ), 'results' => $sqb_results ), JSON_PRETTY_PRINT ) . PHP_EOL;
 if ( ! $pass ) { WP_CLI::halt( 1 ); }

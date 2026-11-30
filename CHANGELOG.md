@@ -1,3 +1,49 @@
+## 1.3.4 (2026-11-30)
+
+- Handle supported WooCommerce Cart and Mini-Cart block checkout buttons before their native navigation handlers across all three checkout experiences.
+- Preserve target and bubbling validation handlers on classic checkout links, including popup checkout.
+- Show a recoverable error for unsupported checkout response modes instead of treating them as an embedded-page redirect.
+
+## 1.3.3 (2026-11-20)
+
+- Generate webhook endpoint URLs through WordPress for plain permalinks and subdirectory sites; clarify exact-URL copying and updating existing Stripe destinations after URL changes.
+- Keep gateway registration and settings-tab status checks local so page loading does not wait for a Stripe account request.
+- Recognize network-activated WooCommerce without automatically deactivating the plugin; show actionable dependency notices in site and network administration.
+- Keep the gateway visible in payment settings regardless of account-read failures or country differences, while preserving payment enablement, credential and order-verification safeguards.
+- Report the direct-checkout and WooCommerce payment-method switches separately, with a link to the relevant settings. Existing choices and disabled defaults remain unchanged.
+- Use cached, configuration-bound connection diagnostics and present country differences as nonblocking review notices.
+
+## 1.3.2 (2026-11-15)
+
+- Update the plugin display name to SA Integration for Stripe Checkout and WooCommerce.
+- Preserve existing settings, checkout behaviour and plugin identifiers.
+
+## 1.3.1 (2026-11-10)
+
+- Show a clear settings-page warning when the Stripe connection-status request fails, without logging raw error details.
+- Ignore outdated connection-status responses after navigating away from a tab so they cannot overwrite newer results.
+- Rename the checkout settings save button to "Save Checkout Settings". No Premium features are added or unlocked.
+
+## 1.3.0 (2026-11-06)
+
+- Added default-off Managed Payments settings, per-product digital tax categories and eligibility confirmations, with complete parent inheritance, explicit override or disable controls for variations.
+- Added a dedicated one-time eligible digital-product checkout path with fixed quantities, immutable saved-order request contracts, stock/coupon reservations and verified payment-model recovery across the three checkout experiences.
+- Added conservative whole-cart routing: block mixed/unsupported carts by default, or use standard Checkout for the entire cart only under the merchant's explicit fallback acknowledgement. Managed Payments does not support shipping, fee lines or subscriptions in this scope.
+- Added saved WooCommerce coupon allocation, exact native-total reconciliation and verification of Stripe's final tax and customer amounts. Guest per-customer-limited coupons require a known identity; inconsistent rounding stops checkout instead of changing an agreed amount.
+- Added native WooCommerce tax recording, separate integration/presentment currency evidence, Managed Payments accounting/document disclosures and an admin guard against ordinary recalculation of bound orders.
+- Extended amount-only refund verification and reconciliation for Managed Payments without automatic restocking, item/tax refund allocation or invented tax-withholding reversals.
+- Added offline and transactional regression coverage and a [setup/review guide](docs/managed-payments-review.md). Local classification is not Stripe approval; tax-coverage exceptions and store-specific validation remain explicit.
+
+## 1.2.0 (2026-10-27)
+
+- Added a guided Setup & health screen with local readiness checks, an explicit read-only Stripe connection check and a redacted support report.
+- Added timestamped, configuration-bound webhook delivery evidence without changing payment settlement or treating delivery as proof of payment.
+- Added test/live-aware setup instructions, payment-page and wallet guidance, administrator permission checks and diagnostic request rate limiting.
+- Added a pending-aware Stripe refunds panel for WooCommerce orders, supporting full and partial amount-only refunds without automatic restocking or product, fee, shipping or tax-line allocation.
+- Added durable refund request tracking, original-payment verification, duplicate protection, signed refund-event synchronization and bounded read-only reconciliation for pending outcomes.
+- Added manual-review safeguards for uncertain Stripe outcomes, conflicting manual WooCommerce refunds, changed orders and interrupted refund finalization. No automatic retry of an uncertain money-moving request is performed.
+- Improved Mini-Cart error visibility and popup keyboard navigation, and added guarded handling of the current WooCommerce Interactivity Mini-Cart's quantity updates and removals before starting checkout.
+
 ## 1.1.1 (2026-10-18)
 
 - Replaced the standard WooCommerce checkout form on ordinary checkout-page visits with the selected Stripe Checkout experience for carts requiring payment, including classic shortcode and Checkout block pages.

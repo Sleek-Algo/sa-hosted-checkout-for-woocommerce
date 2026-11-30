@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: SA Hosted Checkout for WooCommerce
+ * Plugin Name: SA Integration for Stripe Checkout and WooCommerce
  * Plugin URI: https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/
  * Description: Offer hosted, embedded page or popup Stripe Checkout with branding controls, WooCommerce coupons, payment-method selection and quantity options.
- * Version: 1.1.1
+ * Version: 1.3.4
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -26,7 +26,7 @@ if ( !defined( 'ABSPATH' ) ) {
 
 $wp_upload_dir = wp_get_upload_dir();
 /* Define constants. */
-!defined( 'SAHCFWC_VERSION' ) && define( 'SAHCFWC_VERSION', '1.1.1' );
+!defined( 'SAHCFWC_VERSION' ) && define( 'SAHCFWC_VERSION', '1.3.4' );
 !defined( 'SAHCFWC_BASE' ) && define( 'SAHCFWC_BASE', basename( dirname( __FILE__ ) ) . '/' . basename( __FILE__ ) );
 !defined( 'SAHCFWC_TEXT_DOMAIN' ) && define( 'SAHCFWC_TEXT_DOMAIN', 'sa-hosted-checkout-for-woocommerce' );
 !defined( 'SAHCFWC_TEXT_DOMAIN_PATH' ) && define( 'SAHCFWC_TEXT_DOMAIN_PATH', dirname( SAHCFWC_BASE ) . '/languages' );
@@ -63,21 +63,24 @@ if ( file_exists( dirname( __FILE__ ) . '/vendor/autoload.php' ) ) {
 }
 
 function sahcfwc_plugin_init() {
-    $plugin_path = trailingslashit( WP_PLUGIN_DIR ) . 'woocommerce/woocommerce.php';
-    if ( in_array( $plugin_path, wp_get_active_and_valid_plugins() ) ) {
-        if ( ! defined( 'WC_VERSION' ) || version_compare( WC_VERSION, '8.6', '<' ) ) {
-            add_action( 'admin_notices', function () {
-                if ( current_user_can( 'manage_woocommerce' ) ) {
-                    echo '<div class="notice notice-error"><p>' . esc_html__( 'SA Hosted Checkout for WooCommerce requires WooCommerce 8.6 or later. Update WooCommerce to enable Stripe Checkout.', 'sa-hosted-checkout-for-woocommerce' ) . '</p></div>';
-                }
-            } );
-            return;
-        }
-        \SAHCFWC\Bootstrap\SAHCFWC_App::get_instance();
-        do_action( 'sahcfwc_plugin_loaded' );
-    } else {
-        deactivate_plugins( plugin_basename( __FILE__ ) );
+    // Network-active plugins are excluded from wp_get_active_and_valid_plugins().
+    $woocommerce_loaded = class_exists( 'WooCommerce', false ) && defined( 'WC_VERSION' );
+    if ( ! $woocommerce_loaded || version_compare( WC_VERSION, '8.6', '<' ) ) {
+        $notice = static function () use ( $woocommerce_loaded ) {
+            if ( ! current_user_can( 'activate_plugins' ) && ! current_user_can( 'manage_network_plugins' ) && ! current_user_can( 'manage_woocommerce' ) ) {
+                return;
+            }
+            $message = $woocommerce_loaded
+                ? esc_html__( 'SA Integration for Stripe Checkout and WooCommerce requires WooCommerce 8.6 or later. Update WooCommerce to enable Stripe Checkout.', 'sa-hosted-checkout-for-woocommerce' )
+                : esc_html__( 'SA Integration for Stripe Checkout and WooCommerce requires WooCommerce 8.6 or later. Install and activate WooCommerce for this site or network, then reload this page.', 'sa-hosted-checkout-for-woocommerce' );
+            echo '<div class="notice notice-error"><p>' . $message . '</p></div>';
+        };
+        add_action( 'admin_notices', $notice );
+        add_action( 'network_admin_notices', $notice );
+        return;
     }
+    \SAHCFWC\Bootstrap\SAHCFWC_App::get_instance();
+    do_action( 'sahcfwc_plugin_loaded' );
 }
 add_action( 'plugins_loaded', 'sahcfwc_plugin_init', 30 );
 

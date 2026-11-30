@@ -13,7 +13,7 @@ const Header = () => {
 				<div className="sahcfwc-app-logo">
 					<h1>
 						{ __(
-							'SA Hosted Checkout for WooCommerce',
+							'SA Integration for Stripe Checkout and WooCommerce',
 							'sa-hosted-checkout-for-woocommerce'
 						) }{ ' ' }
 						<span className="sahcfwc-version">

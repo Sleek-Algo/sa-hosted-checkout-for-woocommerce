@@ -77,14 +77,31 @@ if ( ! class_exists( '\SAHCFWC\RestApi\SAHCFWC_Stripe_Country_And_Key_Status' ) 
 		 * @return void
 		 */
 		public function sahcfwc_get_stripe_session() {
-			$stripe_key       = '' !== trim( (string) $this->sahcfwc_get_stripe_secret_key() );
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-setup-health.php';
+			$stripe_key       = false;
 			$checkout_enabled = 'yes' === sanitize_text_field( get_option( 'sahcfwc_stripe_checkout_status', 'no' ) );
-			$check_country    = $stripe_key ? $this->sahcfwc_is_match_country_stripe_wc() : null;
+			// Tab navigation reads local state only; fresh account checks require an
+			// explicit administrator action through Setup & health.
+			$connection_code = 'unchecked';
+			$report = \SAHCFWC\Classes\SAHCFWC_Setup_Health::report();
+			foreach ( $report['checks'] as $check ) {
+				if ( 'api_key' === $check['id'] ) {
+					$stripe_key = 'pass' === $check['status'];
+				}
+				if ( 'connection' === $check['id'] ) {
+					$connection_code = isset( $check['code'] ) ? $check['code'] : 'unchecked';
+				}
+			}
+			$check_country = null;
+			if ( 'country_mismatch' === $connection_code ) { $check_country = false; }
+			elseif ( in_array( $connection_code, array( 'connected', 'charges_disabled' ), true ) ) { $check_country = true; }
 			$data             = array(
 				'is_stripe_wc_country_match' => is_bool( $check_country ) ? $check_country : null,
 				'stripe_key'                 => $stripe_key,
 				'checkout_enabled'            => $checkout_enabled,
-				'stripe_connection_error'     => $stripe_key && null === $check_country,
+				'stripe_connection_error'     => $stripe_key && in_array( $connection_code, array( 'permission', 'authentication', 'unavailable' ), true ),
+				'connection_check'            => $connection_code,
+				'diagnostic_scope'            => 'saved_storefront_settings',
 			);
 			$data         = ( is_array( $data ) && count( $data ) > 0 ) ? $data : '';
 			return rest_ensure_response( $data );
