@@ -55,6 +55,7 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 			add_action( 'init', array( $this, 'sahcfwc_init_rest_api_end_points' ), 10 );
 			add_action( 'init', array( $this, 'sahcfwc_init_admin_pages' ), 10 );
 			add_filter( 'woocommerce_payment_gateways', array( $this, 'sahcfwc_add_gateways' ), 9999 );
+			add_action( 'woocommerce_blocks_payment_method_type_registration', array( $this, 'sahcfwc_register_blocks_payment_method' ) );
 		}
 
 		/**
@@ -64,6 +65,15 @@ if ( ! class_exists( '\SAHCFWC\Bootstrap\SAHCFWC_App' ) ) {
 		 */
 		public function sahcfwc_init_localization() {
 			load_plugin_textdomain( SAHCFWC_TEXT_DOMAIN, false, SAHCFWC_TEXT_DOMAIN_PATH );
+		}
+
+		/** Register before WooCommerce initializes Blocks integrations at init priority 5. */
+		public function sahcfwc_register_blocks_payment_method( $registry ) {
+			if ( ! class_exists( '\\Automattic\\WooCommerce\\Blocks\\Payments\\Integrations\\AbstractPaymentMethodType' ) ) { return; }
+			require_once dirname( __DIR__ ) . '/classes/class-sahcfwc-blocks-payment-method.php';
+			if ( ! $registry->is_registered( 'sahcfwc_stripe_checkout' ) ) {
+				$registry->register( new \SAHCFWC\Classes\SAHCFWC_Blocks_Payment_Method() );
+			}
 		}
 
 

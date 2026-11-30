@@ -1,3 +1,7 @@
+## Unreleased
+
+- Register the existing Stripe gateway with WooCommerce Checkout Blocks, with a clear editor explanation of the direct-to-Stripe flow and availability checks for the fallback payment method. Preserve the existing checkout bypass and saved-order payment safeguards.
+
 ## 1.3.4 (2026-11-30)
 
 - Handle supported WooCommerce Cart and Mini-Cart block checkout buttons before their native navigation handlers across all three checkout experiences.
