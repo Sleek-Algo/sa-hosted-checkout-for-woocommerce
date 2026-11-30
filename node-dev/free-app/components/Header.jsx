@@ -49,7 +49,7 @@ const Header = () => {
 							</Button>
 						</a>
 						<a
-							href="https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide"
+							href="https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide"
 							target="_blank"
 						>
 							<Button icon={ <CopyOutlined /> }>

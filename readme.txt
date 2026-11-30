@@ -63,7 +63,7 @@ Compare editions on the [plugin website](https://www.sleekalgo.com/stripe-checko
 
 https://www.youtube.com/watch?v=HabYcVLdrkI
 
-For current setup instructions and checkout options, see the [installation guide](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide).
+For current setup instructions and checkout options, see the [installation guide](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide).
 
 = Translations =
 
@@ -71,7 +71,7 @@ The plugin includes translatable interface strings. Contribute translations thro
 
 = Support and contributions =
 
-For help, use the WordPress.org [Support Forum](https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce/). Before starting a new thread, check the [documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide) and existing support threads. Describe the issue and include your WordPress, WooCommerce and plugin versions. Do not post API keys or customer payment details.
+For help, use the WordPress.org [Support Forum](https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce/). Before starting a new thread, check the [documentation](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide) and existing support threads. Describe the issue and include your WordPress, WooCommerce and plugin versions. Do not post API keys or customer payment details.
 
 Report reproducible bugs or contribute code through [GitHub](https://github.com/Sleek-Algo/sa-hosted-checkout-for-woocommerce/). Source files, build instructions and third-party license notices are included with the plugin.
 
@@ -90,7 +90,7 @@ Requires WordPress 6.3 or later, WooCommerce 8.6 or later, and PHP 7.4 or later 
 9. Open Setup & health to review saved configuration, run the explicit Stripe connection check and review matching webhook delivery evidence. These checks do not replace a successful test payment. Test refunds on eligible sandbox orders before using the Stripe refunds panel for live orders.
 10. Optional: activate Managed Payments in the matching Stripe environment, then enable it in Checkout Settings after reviewing the eligibility acknowledgement. In each eligible product's Managed Payments panel, opt in, choose its digital tax category and confirm its eligibility. Configure virtual variations through complete parent inheritance or their own settings. Review the mixed-cart policy and test these products separately before live use. See the Managed Payments FAQs below.
 
-See the [installation guide](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide) for illustrated setup instructions.
+See the [installation guide](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide) for illustrated setup instructions.
 
 == Screenshots ==
 
@@ -230,7 +230,7 @@ Use a publicly reachable HTTPS endpoint and verify successful delivery in Stripe
 
 = Which checkout customizations require premium? =
 
-Basic checkout branding is free, including the display name, colors, font and corner shape, plus a custom logo for Hosted Checkout. The [premium version](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#buy_premium) provides additional custom text and text, number and dropdown fields.
+Basic checkout branding is free, including the display name, colors, font and corner shape, plus a custom logo for Hosted Checkout. The [premium version](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#buy_premium) provides additional custom text and text, number and dropdown fields.
 
 = Can I view incomplete checkout sessions? =
 

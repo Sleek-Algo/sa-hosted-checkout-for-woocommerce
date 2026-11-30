@@ -2,7 +2,7 @@
 
 /**
  * Plugin Name: SA Integration for Stripe Checkout and WooCommerce
- * Plugin URI: https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/
+ * Plugin URI: https://www.sleekalgo.com/stripe-checkout-for-woocommerce/
  * Description: Offer hosted, embedded page or popup Stripe Checkout with branding controls, WooCommerce coupons, payment-method selection and quantity options.
  * Version: 1.3.4
  * Requires at least: 6.3
@@ -93,7 +93,7 @@ function sahcfwc_register_plugin_row_meta_links(
     if ( plugin_basename( __FILE__ ) === $plugin_file ) {
         $setting_url = admin_url( 'admin.php' ) . '?page=sahcfwc-dashboard';
         $plugin_meta[] = '<a href="' . $setting_url . '" target="_blank">' . esc_html__( 'Settings', 'sa-hosted-checkout-for-woocommerce' ) . '</a>';
-        $plugin_meta[] = '<a href="https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/" target="_blank">' . esc_html__( 'Documentation', 'sa-hosted-checkout-for-woocommerce' ) . '</a>';
+        $plugin_meta[] = '<a href="https://www.sleekalgo.com/stripe-checkout-for-woocommerce/" target="_blank">' . esc_html__( 'Documentation', 'sa-hosted-checkout-for-woocommerce' ) . '</a>';
         $plugin_meta[] = '<a href="https://www.sleekalgo.com/contact-us/" target="_blank">' . esc_html__( 'Support', 'sa-hosted-checkout-for-woocommerce' ) . '</a>';
     }
     return $plugin_meta;

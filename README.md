@@ -70,7 +70,7 @@ Payment-method availability and quantity-adjustment limits are explained below. 
 * View Stripe Checkout sessions created by the plugin, with their status and customer information
 * Automatically enable test mode of Stripe payment for administrators of the website
 
-Get the [premium version](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/) now 🚀.
+Get the [premium version](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/) now 🚀.
 
 ### 👉 Video Tutorial 👈
 
@@ -79,7 +79,7 @@ https://www.youtube.com/watch?v=HabYcVLdrkI
 
 ### Documentation 📚
 
-Discover how to make the most of SA Integration for Stripe Checkout and WooCommerce with our detailed and user-friendly [documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide).
+Discover how to make the most of SA Integration for Stripe Checkout and WooCommerce with our detailed and user-friendly [documentation](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide).
 
 ### 🌐 Translation Ready 🤩
 
@@ -96,7 +96,7 @@ The *SA Integration for Stripe Checkout and WooCommerce* plugin has been built u
 
 ### 😍 Useful Links 📌
 
-* [Documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide)
+* [Documentation](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide)
 * [Support Forum](https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce/)
 * [Translations](https://translate.wordpress.org/projects/wp-plugins/sa-hosted-checkout-for-woocommerce/)
 
@@ -106,7 +106,7 @@ The *SA Integration for Stripe Checkout and WooCommerce* plugin has been built u
 
 ### 🤝 Support 👀
 
-For help, use the WordPress.org [Support Forum](https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce/). Before starting a new thread, check the [documentation](https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/#installation-guide) and existing support threads. Describe the issue and include your WordPress, WooCommerce and plugin versions. Do not post API keys or customer payment details.
+For help, use the WordPress.org [Support Forum](https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce/). Before starting a new thread, check the [documentation](https://www.sleekalgo.com/stripe-checkout-for-woocommerce/#installation-guide) and existing support threads. Describe the issue and include your WordPress, WooCommerce and plugin versions. Do not post API keys or customer payment details.
 
 
 ## Installation

@@ -105,7 +105,7 @@ if ( ! class_exists( '\SAHCFWC\Pages\SAHCFWC_Dashboard' ) ) {
 				);
 				$license_status                           = ( get_option( 'sahcfwc_checkout_license_action' ) === false ? 'deactivate' : get_option( 'sahcfwc_checkout_license_action' ) );
 				$url                                      = get_site_url( null, 'wp-admin/admin.php?page=sahcfwc-dashboard-pricing' );
-				$premium_url                              = 'https://www.sleekalgo.com/sa-hosted-checkout-for-woocommerce/';
+				$premium_url                              = 'https://www.sleekalgo.com/stripe-checkout-for-woocommerce/';
 				$sahcfwc_customizations_localized_objects = array(
 					'plugin_version'       => SAHCFWC_VERSION,
 					'language'             => get_user_locale(),
