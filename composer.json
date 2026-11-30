@@ -21,8 +21,8 @@
   ],
   "require-dev": {
       "stripe/stripe-php": "18.0.0",
-      "squizlabs/php_codesniffer": "^3.7",
-      "wp-coding-standards/wpcs": "^2.3",
+      "squizlabs/php_codesniffer": "^3.13.5",
+      "wp-coding-standards/wpcs": "^3.4.1",
       "coenjacobs/mozart": "^0.7.1"
   },
   "extra": {
@@ -45,12 +45,6 @@
       }
   },
   "scripts": {
-        "post-install-cmd": [
-            "vendor/bin/phpcs --config-set installed_paths vendor/wp-coding-standards/wpcs"
-        ],
-        "post-update-cmd": [
-            "vendor/bin/phpcs --config-set installed_paths vendor/wp-coding-standards/wpcs"
-        ],
         "wpcs": "./vendor/bin/phpcs --standard=WordPress --extensions=php --ignore=vendor/* includes/",
         "wpcs:fix": "./vendor/bin/phpcbf --standard=WordPress --extensions=php --ignore=vendor/* includes/",
         "mozart": "vendor/bin/mozart compose",
@@ -64,6 +58,9 @@
         ]
     },
   "config": {
-      "optimize-autoloader": true
+      "optimize-autoloader": true,
+      "allow-plugins": {
+          "dealerdirect/phpcodesniffer-composer-installer": true
+      }
   }
 }
