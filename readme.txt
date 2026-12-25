@@ -277,6 +277,7 @@ The order-level refund panel's readable JavaScript and CSS are in assets/refunds
 
 = 1.3.5 =
 
+* Fixed a server error when saving Stripe Settings while the selected embedded payment page is deleted or unpublished.
 * Registered the existing Stripe gateway with WooCommerce Checkout Blocks and explained the direct-to-Stripe experience in the editor.
 * Preserved the checkout bypass and saved-order payment safeguards, with configuration, cart and Managed Payments eligibility checks for the fallback method.
 * Updated links to the new product page.

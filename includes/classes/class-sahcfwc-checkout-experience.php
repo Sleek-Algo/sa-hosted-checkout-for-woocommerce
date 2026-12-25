@@ -125,7 +125,10 @@ final class SAHCFWC_Checkout_Experience {
 	public static function sanitize_page_id( $input ) {
 		$id = is_scalar( $input ) ? absint( $input ) : 0;
 		if ( ! $id || self::valid_page( $id ) ) { return $id; }
-		add_settings_error( 'sahcfwc_stripe_embedded_page_id', 'sahcfwc_invalid_embedded_page', __( 'Choose a published page containing [sahcfwc_checkout], or use the automatic payment page.', 'sa-hosted-checkout-for-woocommerce' ) );
+		// REST saves run without the wp-admin settings API, where this function is not loaded.
+		if ( function_exists( 'add_settings_error' ) ) {
+			add_settings_error( 'sahcfwc_stripe_embedded_page_id', 'sahcfwc_invalid_embedded_page', __( 'Choose a published page containing [sahcfwc_checkout], or use the automatic payment page.', 'sa-hosted-checkout-for-woocommerce' ) );
+		}
 		return 0;
 	}
 

@@ -1,5 +1,6 @@
 ## 1.3.5 (2026-11-30)
 
+- Fix a server error when saving Stripe Settings while the selected embedded payment page is deleted, unpublished or otherwise unusable. The setting now falls back to the automatic payment page.
 - Register the existing Stripe gateway with WooCommerce Checkout Blocks, with a clear editor explanation of the direct-to-Stripe flow and availability checks for the fallback payment method. Preserve the existing checkout bypass and saved-order payment safeguards.
 - Updated links to the new product page.
 
