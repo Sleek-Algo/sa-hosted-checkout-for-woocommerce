@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SA Integration for Stripe Checkout and WooCommerce 1.3.4\n"
+"Project-Id-Version: SA Integration for Stripe Checkout and WooCommerce 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sa-hosted-checkout-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T18:03:11+00:00\n"
+"POT-Creation-Date: 2026-11-30T18:22:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sa-hosted-checkout-for-woocommerce\n"
@@ -39,6 +39,20 @@ msgstr ""
 #. Author URI of the plugin
 #: sa-hosted-checkout-for-woocommerce.php
 msgid "https://www.sleekalgo.com/"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-blocks-payment-method.php:46
+#: includes/classes/class-sahcfwc-payment-gateway.php:257
+#: includes/classes/class-sahcfwc-payment-gateway.php:282
+msgid "Stripe Checkout"
+msgstr ""
+
+#: includes/classes/class-sahcfwc-blocks-payment-method.php:47
+msgid "Continue to Stripe Checkout to complete your payment securely."
+msgstr ""
+
+#: includes/classes/class-sahcfwc-blocks-payment-method.php:48
+msgid "SA Integration normally replaces this checkout with Stripe Hosted Checkout, Embedded Page or Embedded Popup. Customers do not complete two checkout forms. This payment method also supports the WooCommerce checkout fallback when enabled. A WooCommerce comparison in a Premium checkout experiment uses another payment gateway."
 msgstr ""
 
 #: includes/classes/class-sahcfwc-checkout-button-url-ajax.php:287
@@ -547,11 +561,6 @@ msgstr ""
 
 #: includes/classes/class-sahcfwc-payment-completion.php:286
 msgid "Stripe reported that the payment failed."
-msgstr ""
-
-#: includes/classes/class-sahcfwc-payment-gateway.php:257
-#: includes/classes/class-sahcfwc-payment-gateway.php:282
-msgid "Stripe Checkout"
 msgstr ""
 
 #: includes/classes/class-sahcfwc-payment-gateway.php:258

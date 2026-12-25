@@ -4,7 +4,7 @@
  * Plugin Name: SA Integration for Stripe Checkout and WooCommerce
  * Plugin URI: https://www.sleekalgo.com/stripe-checkout-for-woocommerce/
  * Description: Offer hosted, embedded page or popup Stripe Checkout with branding controls, WooCommerce coupons, payment-method selection and quantity options.
- * Version: 1.3.4
+ * Version: 1.3.5
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -26,7 +26,7 @@ if ( !defined( 'ABSPATH' ) ) {
 
 $wp_upload_dir = wp_get_upload_dir();
 /* Define constants. */
-!defined( 'SAHCFWC_VERSION' ) && define( 'SAHCFWC_VERSION', '1.3.4' );
+!defined( 'SAHCFWC_VERSION' ) && define( 'SAHCFWC_VERSION', '1.3.5' );
 !defined( 'SAHCFWC_BASE' ) && define( 'SAHCFWC_BASE', basename( dirname( __FILE__ ) ) . '/' . basename( __FILE__ ) );
 !defined( 'SAHCFWC_TEXT_DOMAIN' ) && define( 'SAHCFWC_TEXT_DOMAIN', 'sa-hosted-checkout-for-woocommerce' );
 !defined( 'SAHCFWC_TEXT_DOMAIN_PATH' ) && define( 'SAHCFWC_TEXT_DOMAIN_PATH', dirname( SAHCFWC_BASE ) . '/languages' );

@@ -6,6 +6,10 @@ SA Integration for Stripe Checkout and WooCommerce lets you choose how customers
 
 Customers review their cart in WooCommerce and pay through Stripe Checkout. The free version includes WooCommerce cart coupons, checkout language selection and standard Checkout payment-method selection and optional quantity changes for eligible products. Standard Checkout carries the saved order's discounts, fees, shipping and taxes into the payment total. Optional Managed Payments provides a separate, default-off path for eligible one-time automated digital products, with Stripe-calculated final tax. Both paths verify payment confirmations before marking an order paid. Additional premium tools include checkout custom fields and text, a session-management screen and administrator-only test mode.
 
+## Version 1.3.5
+
+Version 1.3.5 registers the existing Stripe gateway with WooCommerce Checkout Blocks so the editor recognizes it, while preserving the direct-to-Stripe checkout experience and saved-order payment checks. The fallback payment method respects existing configuration, cart and Managed Payments eligibility. Product-page and documentation links now use the current SleekAlgo address. See [CHANGELOG.md](CHANGELOG.md).
+
 ## Version 1.3.4
 
 Version 1.3.4 improves checkout-button handling for WooCommerce Cart and Mini-Cart blocks across Hosted, Embedded Page and Embedded Popup checkout. Classic checkout links continue to respect existing validation handlers, and unsupported checkout response modes show a recoverable error. Existing settings and payment verification are unchanged. See [CHANGELOG.md](CHANGELOG.md).
